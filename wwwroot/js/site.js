@@ -1,0 +1,1 @@
+// Proje genel JavaScript kodlari
