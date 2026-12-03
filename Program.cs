@@ -1,16 +1,27 @@
+using VetKlinikRandevuSistemi.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Servis kayitlari
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<IHizmetServisi, HizmetServisi>();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// HTTP istek hatti (Middleware Pipeline)
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
+
+// Gelen istekleri ve donen durum kodunu konsola yazdiran basit middleware
+app.Use(async (context, next) =>
+{
+    Console.WriteLine($"-> {context.Request.Method} {context.Request.Path}");
+    await next();
+    Console.WriteLine($"<- {context.Response.StatusCode}");
+});
 
 app.UseHttpsRedirection();
 app.UseRouting();
@@ -21,7 +32,7 @@ app.MapStaticAssets();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
+    pattern: "{controller=Home}/{action=Index}/{id:int?}")
     .WithStaticAssets();
 
 app.Run();
