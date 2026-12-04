@@ -1,0 +1,25 @@
+@model Veteriner
+@{
+    ViewData["Title"] = Model.AdSoyad;
+    string? ozelNot = Model.BugunMusaitMi ? "Bugün randevuya açık" : null;
+}
+
+<div class="card shadow-sm mt-3" style="max-width: 600px;" title="@ozelNot">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h3 class="mb-0">@Model.AdSoyad</h3>
+        @if (Model.BugunMusaitMi)
+        {
+            <span class="badge bg-success">Müsait</span>
+        }
+        else
+        {
+            <span class="badge bg-secondary">İzinli / Dolu</span>
+        }
+    </div>
+    <div class="card-body">
+        <p class="mb-2"><strong>Uzmanlık Alanı:</strong> @Model.Uzmanlik</p>
+        <p class="mb-2"><strong>Müsaitlik / Çalışma Saatleri:</strong> @Model.CalismaSaatleri</p>
+        <p class="mb-3"><strong>Mesleki Deneyim:</strong> @Model.DeneyimYili Yıl</p>
+        <a asp-controller="Veteriner" asp-action="Index" class="btn btn-outline-secondary">Hekim Listesine Dön</a>
+    </div>
+</div>

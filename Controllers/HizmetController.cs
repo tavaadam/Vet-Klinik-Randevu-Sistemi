@@ -15,49 +15,39 @@ public class HizmetController : Controller
     public IActionResult Index()
     {
         var hizmetler = _hizmetServisi.HepsiniGetir();
-        var metin = "Klinik Hizmetleri:\n";
-
-        foreach (var h in hizmetler)
-        {
-            metin += $"{h.Id} - {h.Ad} ({h.SureDakika} dk) - {h.Ucret} TL\n";
-        }
-
-        return Content(metin);
+        return View(hizmetler);
     }
 
     public IActionResult Detay(int? id)
     {
         if (id == null || id <= 0)
         {
-            return NotFound("Gecersiz hizmet numarasi.");
+            return NotFound();
         }
 
         var hizmet = _hizmetServisi.IdIleGetir(id.Value);
         if (hizmet == null)
         {
-            return NotFound("Aradiginiz hizmet bulunamadi.");
+            return NotFound();
         }
 
-        return Content($"Hizmet Detayi: {hizmet.Ad} | Sure: {hizmet.SureDakika} dk | Ucret: {hizmet.Ucret} TL");
+        return View(hizmet);
     }
 
     public IActionResult Ara(string? kelime)
     {
+        ViewData["ArananKelime"] = kelime;
+
         if (string.IsNullOrWhiteSpace(kelime))
         {
-            return Content("Lutfen aranacak bir hizmet adi girin. Ornek: /Hizmet/Ara?kelime=asi");
+            return View(_hizmetServisi.HepsiniGetir());
         }
 
         var sonuclar = _hizmetServisi.HepsiniGetir()
-            .Where(h => h.Ad.Contains(kelime, StringComparison.OrdinalIgnoreCase))
+            .Where(h => h.Ad.Contains(kelime, StringComparison.OrdinalIgnoreCase) ||
+                        h.Aciklama.Contains(kelime, StringComparison.OrdinalIgnoreCase))
             .ToList();
 
-        if (sonuclar.Count == 0)
-        {
-            return Content($"'{kelime}' ile eslesen hizmet bulunamadi.");
-        }
-
-        var liste = string.Join(", ", sonuclar.Select(x => x.Ad));
-        return Content($"'{kelime}' aramasi sonucu bulunanlar: {liste}");
+        return View(sonuclar);
     }
 }

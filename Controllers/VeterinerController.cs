@@ -1,31 +1,52 @@
 using Microsoft.AspNetCore.Mvc;
+using VetKlinikRandevuSistemi.Services;
 
 namespace VetKlinikRandevuSistemi.Controllers;
 
 public class VeterinerController : Controller
 {
+    private readonly IVeterinerServisi _veterinerServisi;
+
+    public VeterinerController(IVeterinerServisi veterinerServisi)
+    {
+        _veterinerServisi = veterinerServisi;
+    }
+
     public IActionResult Index()
     {
-        return Content("Veteriner Hekimler Listesi: 1- Dr. Ahmet Yilmaz (Cerrahi), 2- Dr. Zeynep Kaya (Dahiliye)");
+        var hekimler = _veterinerServisi.HepsiniGetir();
+        return View(hekimler);
     }
 
     public IActionResult Detay(int? id)
     {
         if (id == null || id <= 0)
         {
-            return NotFound("Veteriner hekim bulunamadi.");
+            return NotFound();
         }
 
-        return Content($"{id} numarali veteriner hekimin detay sayfasi.");
+        var hekim = _veterinerServisi.IdIleGetir(id.Value);
+        if (hekim == null)
+        {
+            return NotFound();
+        }
+
+        return View(hekim);
     }
 
     public IActionResult Ara(string? uzmanlik)
     {
+        ViewData["ArananUzmanlik"] = uzmanlik;
+
         if (string.IsNullOrWhiteSpace(uzmanlik))
         {
-            return Content("Uzmanlik alanina gore arama yapmak icin ?uzmanlik=cerrahi seklinde sorgu gonderebilirsiniz.");
+            return View(_veterinerServisi.HepsiniGetir());
         }
 
-        return Content($"Aranan uzmanlik alani: {uzmanlik}");
+        var sonuclar = _veterinerServisi.HepsiniGetir()
+            .Where(v => v.Uzmanlik.Contains(uzmanlik, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        return View(sonuclar);
     }
 }

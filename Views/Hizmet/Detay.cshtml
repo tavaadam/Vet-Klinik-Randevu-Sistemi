@@ -1,0 +1,38 @@
+@model Hizmet
+@{
+    ViewData["Title"] = Model.Ad;
+}
+
+@functions {
+    string ParaFormatla(decimal tutar) => tutar.ToString("0.00") + " TL";
+}
+
+<div class="card shadow-sm mt-3" style="max-width: 650px;">
+    <div class="card-header bg-white">
+        <h3 class="mb-0">@Model.Ad</h3>
+    </div>
+    <div class="card-body">
+        <p class="lead fs-6">@Model.Aciklama</p>
+        <ul class="list-group list-group-flush mb-3">
+            <li class="list-group-item d-flex justify-content-between">
+                <span>Tahmini İşlem Süresi:</span>
+                <strong>@Model.SureDakika dakika</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+                <span>Standart Hizmet Ücreti:</span>
+                <strong>@ParaFormatla(Model.Ucret)</strong>
+            </li>
+            <li class="list-group-item d-flex justify-content-between text-success">
+                <span>Öğrenci / Barınak İndirimli (%10):</span>
+                <strong>@((Model.Ucret * 0.90m).ToString("0.00")) TL</strong>
+            </li>
+        </ul>
+        <a asp-controller="Hizmet" asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        console.log("Hizmet detay sayfasi acildi: @Model.Id");
+    </script>
+}

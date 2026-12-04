@@ -1,0 +1,59 @@
+@model List<Veteriner>
+@{
+    ViewData["Title"] = "Veteriner Hekimlerimiz";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Veteriner Hekimlerimiz</h2>
+    <span class="text-muted">@Model.Count hekim görev yapıyor</span>
+</div>
+
+<form asp-controller="Veteriner" asp-action="Ara" method="get" class="row g-2 mb-4">
+    <div class="col-sm-8 col-md-6">
+        <input type="text" name="uzmanlik" class="form-control" placeholder="Uzmanlık alanına göre filtrele (örn: Cerrahi, Dahiliye)..." />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Filtrele</button>
+    </div>
+</form>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-warning">Kayıtlı veteriner hekim bulunamadı.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle bg-white">
+            <thead class="table-light">
+                <tr>
+                    <th>Ad Soyad</th>
+                    <th>Uzmanlık Alanı</th>
+                    <th>Çalışma Saatleri</th>
+                    <th>Deneyim</th>
+                    <th>Bugün Müsait</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var hekim in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@hekim.AdSoyad</td>
+                        <td>@hekim.Uzmanlik</td>
+                        <td>@hekim.CalismaSaatleri</td>
+                        <td>@hekim.DeneyimYili Yıl</td>
+                        <td class="text-center">
+                            <input type="checkbox" class="form-check-input" checked="@hekim.BugunMusaitMi" disabled />
+                        </td>
+                        <td>
+                            <a asp-controller="Veteriner" asp-action="Detay" asp-route-id="@hekim.Id" class="btn btn-sm btn-outline-primary">
+                                Profil
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
