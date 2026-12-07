@@ -44,4 +44,11 @@ public class VeterinerServisi : IVeterinerServisi
     {
         return _veterinerler.FirstOrDefault(v => v.Id == id);
     }
+
+    public void Ekle(Veteriner yeniVeteriner)
+    {
+        var yeniId = _veterinerler.Count > 0 ? _veterinerler.Max(v => v.Id) + 1 : 1;
+        yeniVeteriner.Id = yeniId;
+        _veterinerler.Add(yeniVeteriner);
+    }
 }

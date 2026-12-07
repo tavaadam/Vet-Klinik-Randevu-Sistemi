@@ -37,3 +37,10 @@ Web Programlama dersi dönem projesi kapsamında ASP.NET Core MVC (.NET 10 LTS) 
 * Tekrar eden hizmet kartları için `\_HizmetKart.cshtml` Partial View şablonu hazırlandı ve Ana Sayfa, Hizmet Listesi ve Arama sayfalarında ortak kullanıldı.
 * Kendi verisini servis katmanından çeken `KlinikOzetViewComponent` yazılarak `\_Layout.cshtml` alt bilgi alanına (`<vc:klinik-ozet />`) eklendi.
 
+### Hafta 4
+
+* Evcil hayvan kayıtları için `EvcilHayvan` modeli, `IEvcilHayvanServisi` / `EvcilHayvanServisi` ve `EvcilHayvanController` eklendi.
+* Over-posting (mass assignment) güvenlik açığını önlemek amacıyla form işlemleri için ayrı ViewModel sınıfları (`HizmetEkleViewModel`, `VeterinerEkleViewModel`, `EvcilHayvanEkleViewModel`) oluşturuldu.
+* Hizmet, Veteriner ve Evcil Hayvan modüllerine `\[HttpGet]` / `\[HttpPost]` form çiftleri, `ModelState.IsValid` kontrolü ve **Post-Redirect-Get (PRG)** deseni uygulandı.
+* Yönlendirme (`RedirectToAction`) sonrasında kullanıcıya tek seferlik işlem bildirimi göstermek için `TempData` (ve `TempData.Peek`), sayfa içi yardımcı bilgiler için `ViewData` / `ViewBag` ve sorgu filtrelemesi için `\[FromQuery]` kullanıldı.
+

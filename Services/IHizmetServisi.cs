@@ -6,4 +6,5 @@ public interface IHizmetServisi
 {
     List<Hizmet> HepsiniGetir();
     Hizmet? IdIleGetir(int id);
+    void Ekle(Hizmet yeniHizmet);
 }

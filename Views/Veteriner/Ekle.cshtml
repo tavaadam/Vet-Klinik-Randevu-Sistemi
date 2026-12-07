@@ -1,0 +1,50 @@
+@model VeterinerEkleViewModel
+@{
+    ViewData["Title"] = "Yeni Veteriner Hekim Ekle";
+}
+
+<h2 class="mb-3">Yeni Veteriner Hekim Kaydı</h2>
+
+@if (ViewBag.HataMesaji != null)
+{
+    <div class="alert alert-danger py-2">@ViewBag.HataMesaji</div>
+}
+
+<div class="card shadow-sm" style="max-width: 600px;">
+    <div class="card-body">
+        <form method="post" action="/Veteriner/Ekle">
+            <div class="mb-3">
+                <label for="AdSoyad" class="form-label">Hekim Adı Soyadı</label>
+                <input type="text" id="AdSoyad" name="AdSoyad" value="@Model.AdSoyad" class="form-control" placeholder="Örn: Dr. Selin Yıldız" required />
+            </div>
+
+            <div class="mb-3">
+                <label for="Uzmanlik" class="form-label">Uzmanlık Alanı</label>
+                <input type="text" id="Uzmanlik" name="Uzmanlik" value="@Model.Uzmanlik" class="form-control" placeholder="Örn: Dahiliye ve Küçük Hayvan" required />
+            </div>
+
+            <div class="row">
+                <div class="col-md-7 mb-3">
+                    <label for="CalismaSaatleri" class="form-label">Çalışma Saatleri</label>
+                    <input type="text" id="CalismaSaatleri" name="CalismaSaatleri" value="@Model.CalismaSaatleri" class="form-control" placeholder="09:00 - 17:30" />
+                </div>
+
+                <div class="col-md-5 mb-3">
+                    <label for="DeneyimYili" class="form-label">Deneyim (Yıl)</label>
+                    <input type="number" id="DeneyimYili" name="DeneyimYili" value="@Model.DeneyimYili" min="0" max="50" class="form-control" required />
+                </div>
+            </div>
+
+            <div class="form-check mb-3">
+                @* Onay kutusu isaretli oldugunda value="true" gonderir; isaretlenmezse govdede yer almaz ve bool varsayilan false kalir *@
+                <input type="checkbox" id="BugunMusaitMi" name="BugunMusaitMi" value="true" checked="@Model.BugunMusaitMi" class="form-check-input" />
+                <label for="BugunMusaitMi" class="form-check-label">Bugün randevu kabulüne müsait</label>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Kaydet</button>
+                <a asp-controller="Veteriner" asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+            </div>
+        </form>
+    </div>
+</div>

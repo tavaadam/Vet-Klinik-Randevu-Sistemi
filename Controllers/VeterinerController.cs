@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using VetKlinikRandevuSistemi.Models;
+using VetKlinikRandevuSistemi.Models.ViewModels;
 using VetKlinikRandevuSistemi.Services;
 
 namespace VetKlinikRandevuSistemi.Controllers;
@@ -12,12 +14,14 @@ public class VeterinerController : Controller
         _veterinerServisi = veterinerServisi;
     }
 
+    [HttpGet]
     public IActionResult Index()
     {
         var hekimler = _veterinerServisi.HepsiniGetir();
         return View(hekimler);
     }
 
+    [HttpGet]
     public IActionResult Detay(int? id)
     {
         if (id == null || id <= 0)
@@ -34,7 +38,8 @@ public class VeterinerController : Controller
         return View(hekim);
     }
 
-    public IActionResult Ara(string? uzmanlik)
+    [HttpGet]
+    public IActionResult Ara([FromQuery] string? uzmanlik)
     {
         ViewData["ArananUzmanlik"] = uzmanlik;
 
@@ -48,5 +53,46 @@ public class VeterinerController : Controller
             .ToList();
 
         return View(sonuclar);
+    }
+
+    [HttpGet]
+    public IActionResult Ekle()
+    {
+        var varsayilanModel = new VeterinerEkleViewModel
+        {
+            CalismaSaatleri = "09:00 - 17:30",
+            DeneyimYili = 1,
+            BugunMusaitMi = true
+        };
+        return View(varsayilanModel);
+    }
+
+    [HttpPost]
+    public IActionResult Ekle(VeterinerEkleViewModel girdi)
+    {
+        if (!ModelState.IsValid ||
+            string.IsNullOrWhiteSpace(girdi.AdSoyad) ||
+            string.IsNullOrWhiteSpace(girdi.Uzmanlik) ||
+            girdi.DeneyimYili < 0)
+        {
+            ViewBag.HataMesaji = "Lütfen hekim bilgilerini ve deneyim yılını eksiksiz giriniz.";
+            return View(girdi);
+        }
+
+        var yeniHekim = new Veteriner
+        {
+            AdSoyad = girdi.AdSoyad.Trim(),
+            Uzmanlik = girdi.Uzmanlik.Trim(),
+            CalismaSaatleri = string.IsNullOrWhiteSpace(girdi.CalismaSaatleri)
+                ? "09:00 - 17:00"
+                : girdi.CalismaSaatleri.Trim(),
+            DeneyimYili = girdi.DeneyimYili,
+            BugunMusaitMi = girdi.BugunMusaitMi
+        };
+
+        _veterinerServisi.Ekle(yeniHekim);
+
+        TempData["BasariMesaji"] = $"{yeniHekim.AdSoyad} hekim kadrosuna eklendi.";
+        return RedirectToAction("Index");
     }
 }

@@ -4,11 +4,14 @@
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h2>Veteriner Hekimlerimiz</h2>
-    <span class="text-muted">@Model.Count hekim görev yapıyor</span>
+    <div>
+        <h2 class="mb-0">Veteriner Hekimlerimiz</h2>
+        <small class="text-muted">@Model.Count hekim görev yapıyor</small>
+    </div>
+    <a asp-controller="Veteriner" asp-action="Ekle" class="btn btn-success">+ Yeni Hekim Ekle</a>
 </div>
 
-<form asp-controller="Veteriner" asp-action="Ara" method="get" class="row g-2 mb-4">
+<form method="get" action="/Veteriner/Ara" class="row g-2 mb-4">
     <div class="col-sm-8 col-md-6">
         <input type="text" name="uzmanlik" class="form-control" placeholder="Uzmanlık alanına göre filtrele (örn: Cerrahi, Dahiliye)..." />
     </div>

@@ -6,6 +6,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<IHizmetServisi, HizmetServisi>();
 builder.Services.AddScoped<IVeterinerServisi, VeterinerServisi>();
+builder.Services.AddScoped<IEvcilHayvanServisi, EvcilHayvanServisi>();
 
 var app = builder.Build();
 

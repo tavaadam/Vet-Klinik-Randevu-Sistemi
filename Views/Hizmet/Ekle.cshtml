@@ -1,0 +1,50 @@
+@model HizmetEkleViewModel
+@{
+    ViewData["Title"] = "Yeni Hizmet Ekle";
+}
+
+<h2 class="mb-3">Yeni Klinik Hizmeti Tanımla</h2>
+
+@if (ViewBag.BilgiNotu != null)
+{
+    <div class="alert alert-info py-2">@ViewBag.BilgiNotu</div>
+}
+
+@if (ViewBag.HataMesaji != null)
+{
+    <div class="alert alert-danger py-2">@ViewBag.HataMesaji</div>
+}
+
+@* Hafta 4: name oznitelikleri ViewModel ozellik adlariyla birebir eslesecek sekilde form elle kuruldu *@
+<div class="card shadow-sm" style="max-width: 600px;">
+    <div class="card-body">
+        <form method="post" action="/Hizmet/Ekle">
+            <div class="mb-3">
+                <label for="Ad" class="form-label">Hizmet Adı</label>
+                <input type="text" id="Ad" name="Ad" value="@Model.Ad" class="form-control" placeholder="Örn: Kuduz Aşısı Uygulaması" required />
+            </div>
+
+            <div class="mb-3">
+                <label for="Aciklama" class="form-label">Açıklama</label>
+                <textarea id="Aciklama" name="Aciklama" rows="3" class="form-control" placeholder="Hizmet içeriğini kısaca yazınız...">@Model.Aciklama</textarea>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="SureDakika" class="form-label">İşlem Süresi (Dakika)</label>
+                    <input type="number" id="SureDakika" name="SureDakika" value="@Model.SureDakika" min="5" max="300" class="form-control" required />
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label for="Ucret" class="form-label">Hizmet Ücreti (TL)</label>
+                    <input type="number" id="Ucret" name="Ucret" value="@Model.Ucret" min="0" step="1" class="form-control" required />
+                </div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Kaydet</button>
+                <a asp-controller="Hizmet" asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+            </div>
+        </form>
+    </div>
+</div>

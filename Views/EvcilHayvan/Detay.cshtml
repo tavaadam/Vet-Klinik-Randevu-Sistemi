@@ -1,0 +1,27 @@
+@model EvcilHayvan
+@{
+    ViewData["Title"] = Model.Ad + " - Hasta Kartı";
+}
+
+<div class="card shadow-sm mt-3" style="max-width: 620px;">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h3 class="mb-0">@Model.Ad</h3>
+        @if (Model.KlinikOnayliMi)
+        {
+            <span class="badge bg-success">Klinik Onaylı Kayıt</span>
+        }
+        else
+        {
+            <span class="badge bg-warning text-dark">Klinik Onayı Bekliyor</span>
+        }
+    </div>
+    <div class="card-body">
+        <p class="mb-2"><strong>Tür ve Irk:</strong> @Model.Tur / @Model.Irk</p>
+        <p class="mb-2"><strong>Doğum Tarihi:</strong> @Model.DogumTarihi.ToString("dd.MM.yyyy")</p>
+        <p class="mb-2"><strong>Güncel Kilo:</strong> @Model.Kilo.ToString("0.0") kg</p>
+        <p class="mb-3"><strong>Hayvan Sahibi:</strong> @Model.SahipAdSoyad</p>
+
+        <small class="text-muted d-block mb-3">İstek Metodu: @ViewData["IstekMetodu"]</small>
+        <a asp-controller="EvcilHayvan" asp-action="Index" class="btn btn-outline-secondary">Hasta Listesine Dön</a>
+    </div>
+</div>

@@ -1,0 +1,100 @@
+@model List<EvcilHayvan>
+@{
+    ViewData["Title"] = "Evcil Hayvan Kayıtları";
+    var seciliTur = ViewData["SeciliTur"] as string;
+    var arananKelime = ViewData["ArananKelime"] as string;
+    var sonEklenen = TempData.Peek("SonEklenenHayvan") as string;
+    var turler = new[] { "Kedi", "Köpek", "Kuş", "Kemirgen", "Diğer" };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">Kayıtlı Evcil Hayvanlar</h2>
+        <small class="text-muted">
+            Listelenen: <strong>@Model.Count</strong> hasta |
+            Onay Bekleyen: <strong>@ViewBag.OnayBekleyenSayisi</strong>
+            @if (!string.IsNullOrEmpty(sonEklenen))
+            {
+                <span> | Son Eklenen (Peek): <strong>@sonEklenen</strong></span>
+            }
+        </small>
+    </div>
+    <a asp-controller="EvcilHayvan" asp-action="Ekle" class="btn btn-success">+ Yeni Evcil Hayvan Ekle</a>
+</div>
+
+@* Okuma / filtreleme formu GET metodu kullanir; alanlar query string uzerinden [FromQuery] ile yakalanir *@
+<form method="get" action="/EvcilHayvan" class="row g-2 mb-4">
+    <div class="col-sm-4 col-md-3">
+        <select name="tur" class="form-select">
+            <option value="">Tüm Türler</option>
+            @foreach (var t in turler)
+            {
+                if (string.Equals(seciliTur, t, StringComparison.OrdinalIgnoreCase))
+                {
+                    <option value="@t" selected>@t</option>
+                }
+                else
+                {
+                    <option value="@t">@t</option>
+                }
+            }
+        </select>
+    </div>
+    <div class="col-sm-5 col-md-5">
+        <input type="text" name="kelime" value="@arananKelime" class="form-control" placeholder="Hayvan adı veya sahip adı ara..." />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Filtrele</button>
+        <a asp-controller="EvcilHayvan" asp-action="Index" class="btn btn-outline-secondary">Sıfırla</a>
+    </div>
+</form>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Arama kriterlerine uygun evcil hayvan kaydı bulunamadı.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle bg-white">
+            <thead class="table-light">
+                <tr>
+                    <th>Hasta Adı</th>
+                    <th>Tür / Irk</th>
+                    <th>Doğum Tarihi</th>
+                    <th>Kilo</th>
+                    <th>Sahibi</th>
+                    <th>Klinik Durumu</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var h in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@h.Ad</td>
+                        <td>@h.Tur - @h.Irk</td>
+                        <td>@h.DogumTarihi.ToString("dd.MM.yyyy")</td>
+                        <td>@h.Kilo.ToString("0.0") kg</td>
+                        <td>@h.SahipAdSoyad</td>
+                        <td>
+                            @if (h.KlinikOnayliMi)
+                            {
+                                <span class="badge bg-success">Onaylı</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">Onay Bekliyor</span>
+                            }
+                        </td>
+                        <td>
+                            <a asp-controller="EvcilHayvan" asp-action="Detay" asp-route-id="@h.Id" class="btn btn-sm btn-outline-primary">
+                                Detay
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
