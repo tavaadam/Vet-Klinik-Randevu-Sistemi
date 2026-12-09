@@ -68,6 +68,7 @@ public class VeterinerController : Controller
     }
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public IActionResult Ekle(VeterinerEkleViewModel girdi)
     {
         if (!ModelState.IsValid ||

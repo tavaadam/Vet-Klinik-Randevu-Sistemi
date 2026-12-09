@@ -1,7 +1,6 @@
 @model EvcilHayvanEkleViewModel
 @{
     ViewData["Title"] = "Yeni Evcil Hayvan Kaydı";
-    var turler = new[] { "Kedi", "Köpek", "Kuş", "Kemirgen", "Diğer" };
 }
 
 <h2 class="mb-3">Yeni Evcil Hayvan Kaydı</h2>
@@ -13,53 +12,48 @@
 
 <div class="card shadow-sm" style="max-width: 620px;">
     <div class="card-body">
-        @* Veri degistiren form POST metodu ile gonderilir; sunucu PRG deseniyle listeye yonlendirir *@
-        <form method="post" action="/EvcilHayvan/Ekle">
+        <form asp-controller="EvcilHayvan" asp-action="Ekle" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
             <div class="row">
                 <div class="col-md-6 mb-3">
-                    <label for="Ad" class="form-label">Evcil Hayvan Adı</label>
-                    <input type="text" id="Ad" name="Ad" value="@Model.Ad" class="form-control" placeholder="Örn: Pamuk" required />
+                    <label asp-for="Ad" class="form-label"></label>
+                    <input asp-for="Ad" class="form-control" placeholder="Örn: Pamuk" />
+                    <span asp-validation-for="Ad" class="text-danger small"></span>
                 </div>
 
                 <div class="col-md-6 mb-3">
-                    <label for="Tur" class="form-label">Türü</label>
-                    <select id="Tur" name="Tur" class="form-select">
-                        @foreach (var t in turler)
-                        {
-                            if (string.Equals(Model.Tur, t, StringComparison.OrdinalIgnoreCase))
-                            {
-                                <option value="@t" selected>@t</option>
-                            }
-                            else
-                            {
-                                <option value="@t">@t</option>
-                            }
-                        }
-                    </select>
+                    <label asp-for="Tur" class="form-label"></label>
+                    <select asp-for="Tur" asp-items="ViewBag.TurListesi" class="form-select"></select>
+                    <span asp-validation-for="Tur" class="text-danger small"></span>
                 </div>
             </div>
 
             <div class="row">
                 <div class="col-md-6 mb-3">
-                    <label for="Irk" class="form-label">Irkı</label>
-                    <input type="text" id="Irk" name="Irk" value="@Model.Irk" class="form-control" placeholder="Örn: Tekir, Golden" />
+                    <label asp-for="Irk" class="form-label"></label>
+                    <input asp-for="Irk" class="form-control" placeholder="Örn: Tekir, Golden" />
+                    <span asp-validation-for="Irk" class="text-danger small"></span>
                 </div>
 
                 <div class="col-md-6 mb-3">
-                    <label for="DogumTarihi" class="form-label">Doğum Tarihi</label>
-                    <input type="date" id="DogumTarihi" name="DogumTarihi" value="@Model.DogumTarihi.ToString("yyyy-MM-dd")" class="form-control" required />
+                    <label asp-for="DogumTarihi" class="form-label"></label>
+                    <input asp-for="DogumTarihi" class="form-control" />
+                    <span asp-validation-for="DogumTarihi" class="text-danger small"></span>
                 </div>
             </div>
 
             <div class="row">
                 <div class="col-md-5 mb-3">
-                    <label for="Kilo" class="form-label">Kilosu (kg)</label>
-                    <input type="number" id="Kilo" name="Kilo" value="@Model.Kilo" min="0.1" max="150" step="0.1" class="form-control" required />
+                    <label asp-for="Kilo" class="form-label"></label>
+                    <input asp-for="Kilo" class="form-control" placeholder="Örn: 4,2" />
+                    <span asp-validation-for="Kilo" class="text-danger small"></span>
                 </div>
 
                 <div class="col-md-7 mb-3">
-                    <label for="SahipAdSoyad" class="form-label">Hayvan Sahibi Adı Soyadı</label>
-                    <input type="text" id="SahipAdSoyad" name="SahipAdSoyad" value="@Model.SahipAdSoyad" class="form-control" placeholder="Örn: Ali Yılmaz" required />
+                    <label asp-for="SahipAdSoyad" class="form-label"></label>
+                    <input asp-for="SahipAdSoyad" class="form-control" placeholder="Örn: Ali Yılmaz" />
+                    <span asp-validation-for="SahipAdSoyad" class="text-danger small"></span>
                 </div>
             </div>
 

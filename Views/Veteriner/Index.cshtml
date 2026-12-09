@@ -11,7 +11,7 @@
     <a asp-controller="Veteriner" asp-action="Ekle" class="btn btn-success">+ Yeni Hekim Ekle</a>
 </div>
 
-<form method="get" action="/Veteriner/Ara" class="row g-2 mb-4">
+<form asp-controller="Veteriner" asp-action="Ara" method="get" class="row g-2 mb-4">
     <div class="col-sm-8 col-md-6">
         <input type="text" name="uzmanlik" class="form-control" placeholder="Uzmanlık alanına göre filtrele (örn: Cerrahi, Dahiliye)..." />
     </div>

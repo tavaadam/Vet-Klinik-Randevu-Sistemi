@@ -64,6 +64,7 @@ public class HizmetController : Controller
     }
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public IActionResult Ekle(HizmetEkleViewModel girdi)
     {
         if (!ModelState.IsValid || string.IsNullOrWhiteSpace(girdi.Ad) || girdi.SureDakika <= 0 || girdi.Ucret < 0)
@@ -81,12 +82,11 @@ public class HizmetController : Controller
                 : girdi.Aciklama.Trim(),
             SureDakika = girdi.SureDakika,
             Ucret = girdi.Ucret,
-            AktifMi = true // Sunucu tarafinda belirlenir (Over-posting onlemi)
+            AktifMi = true
         };
 
         _hizmetServisi.Ekle(yeniHizmet);
 
-        // PRG (Post-Redirect-Get) sonrasi mesaj tasimak icin TempData kullanilir
         TempData["BasariMesaji"] = $"'{yeniHizmet.Ad}' hizmeti başarıyla eklendi.";
         return RedirectToAction("Index");
     }

@@ -15,29 +15,35 @@
     <div class="alert alert-danger py-2">@ViewBag.HataMesaji</div>
 }
 
-@* Hafta 4: name oznitelikleri ViewModel ozellik adlariyla birebir eslesecek sekilde form elle kuruldu *@
+@* Hafta 5: Form ve alanlar Tag Helper (asp-for, asp-action) ile olusturuldu; anti-forgery token otomatik eklenir *@
 <div class="card shadow-sm" style="max-width: 600px;">
     <div class="card-body">
-        <form method="post" action="/Hizmet/Ekle">
+        <form asp-controller="Hizmet" asp-action="Ekle" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
             <div class="mb-3">
-                <label for="Ad" class="form-label">Hizmet Adı</label>
-                <input type="text" id="Ad" name="Ad" value="@Model.Ad" class="form-control" placeholder="Örn: Kuduz Aşısı Uygulaması" required />
+                <label asp-for="Ad" class="form-label"></label>
+                <input asp-for="Ad" class="form-control" placeholder="Örn: Kuduz Aşısı Uygulaması" />
+                <span asp-validation-for="Ad" class="text-danger small"></span>
             </div>
 
             <div class="mb-3">
-                <label for="Aciklama" class="form-label">Açıklama</label>
-                <textarea id="Aciklama" name="Aciklama" rows="3" class="form-control" placeholder="Hizmet içeriğini kısaca yazınız...">@Model.Aciklama</textarea>
+                <label asp-for="Aciklama" class="form-label"></label>
+                <textarea asp-for="Aciklama" rows="3" class="form-control" placeholder="Hizmet içeriğini kısaca yazınız..."></textarea>
+                <span asp-validation-for="Aciklama" class="text-danger small"></span>
             </div>
 
             <div class="row">
                 <div class="col-md-6 mb-3">
-                    <label for="SureDakika" class="form-label">İşlem Süresi (Dakika)</label>
-                    <input type="number" id="SureDakika" name="SureDakika" value="@Model.SureDakika" min="5" max="300" class="form-control" required />
+                    <label asp-for="SureDakika" class="form-label"></label>
+                    <input asp-for="SureDakika" class="form-control" min="5" max="300" />
+                    <span asp-validation-for="SureDakika" class="text-danger small"></span>
                 </div>
 
                 <div class="col-md-6 mb-3">
-                    <label for="Ucret" class="form-label">Hizmet Ücreti (TL)</label>
-                    <input type="number" id="Ucret" name="Ucret" value="@Model.Ucret" min="0" step="1" class="form-control" required />
+                    <label asp-for="Ucret" class="form-label"></label>
+                    <input asp-for="Ucret" class="form-control" />
+                    <span asp-validation-for="Ucret" class="text-danger small"></span>
                 </div>
             </div>
 

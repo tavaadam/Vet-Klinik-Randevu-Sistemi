@@ -11,7 +11,7 @@
     <a asp-controller="Hizmet" asp-action="Ekle" class="btn btn-success">+ Yeni Hizmet Ekle</a>
 </div>
 
-<form method="get" action="/Hizmet/Ara" class="row g-2 mb-4">
+<form asp-controller="Hizmet" asp-action="Ara" method="get" class="row g-2 mb-4">
     <div class="col-sm-8 col-md-6">
         <input type="text" name="kelime" class="form-control" placeholder="Hizmet adı veya açıklama ara..." />
     </div>

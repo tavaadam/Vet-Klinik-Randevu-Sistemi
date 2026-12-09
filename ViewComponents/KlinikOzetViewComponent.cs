@@ -9,15 +9,18 @@ public class KlinikOzetViewComponent : ViewComponent
     private readonly IHizmetServisi _hizmetServisi;
     private readonly IVeterinerServisi _veterinerServisi;
     private readonly IEvcilHayvanServisi _evcilHayvanServisi;
+    private readonly IAsiKaydiServisi _asiKaydiServisi;
 
     public KlinikOzetViewComponent(
         IHizmetServisi hizmetServisi,
         IVeterinerServisi veterinerServisi,
-        IEvcilHayvanServisi evcilHayvanServisi)
+        IEvcilHayvanServisi evcilHayvanServisi,
+        IAsiKaydiServisi asiKaydiServisi)
     {
         _hizmetServisi = hizmetServisi;
         _veterinerServisi = veterinerServisi;
         _evcilHayvanServisi = evcilHayvanServisi;
+        _asiKaydiServisi = asiKaydiServisi;
     }
 
     public IViewComponentResult Invoke()
@@ -26,7 +29,8 @@ public class KlinikOzetViewComponent : ViewComponent
         {
             ToplamHizmetSayisi = _hizmetServisi.HepsiniGetir().Count,
             ToplamVeterinerSayisi = _veterinerServisi.HepsiniGetir().Count,
-            ToplamEvcilHayvanSayisi = _evcilHayvanServisi.HepsiniGetir().Count
+            ToplamEvcilHayvanSayisi = _evcilHayvanServisi.HepsiniGetir().Count,
+            ToplamAsiKaydiSayisi = _asiKaydiServisi.HepsiniGetir().Count
         };
 
         return View(ozet);

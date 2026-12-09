@@ -44,3 +44,11 @@ Web Programlama dersi dönem projesi kapsamında ASP.NET Core MVC (.NET 10 LTS) 
 * Hizmet, Veteriner ve Evcil Hayvan modüllerine `\[HttpGet]` / `\[HttpPost]` form çiftleri, `ModelState.IsValid` kontrolü ve **Post-Redirect-Get (PRG)** deseni uygulandı.
 * Yönlendirme (`RedirectToAction`) sonrasında kullanıcıya tek seferlik işlem bildirimi göstermek için `TempData` (ve `TempData.Peek`), sayfa içi yardımcı bilgiler için `ViewData` / `ViewBag` ve sorgu filtrelemesi için `\[FromQuery]` kullanıldı.
 
+### Hafta 5
+
+* Hafta 4'te elle kurulan tüm HTML formları ve bağlantılar Tag Helper yapısına (`asp-controller`, `asp-action`, `asp-route-\*`, `asp-for`, `asp-items`) dönüştürüldü.
+* ViewModel sınıflarına `\[Display]` ve `\[DataType]` öznitelikleri eklendi; doğrulama yer tutucuları (`asp-validation-for`, `asp-validation-summary`) formlara yerleştirildi.
+* CSRF saldırılarına karşı tüm `POST` formlarında otomatik anti-forgery token üretimi sağlandı ve `\[HttpPost]` metotlarına `\[ValidateAntiForgeryToken]` eklendi.
+* Evcil hayvanların aşı geçmişi ve gelecek doz takibi için `AsiKaydi` modülü (`SelectList` ile hayvan seçimi destekli) sisteme dahil edildi.
+* Sayfa düzeyinde `<environment>` ve `<cache>` Tag Helper'ları kullanıldı; ayrıca `TagHelpers/` klasörü altında özel `<ucret>` ve `<klinik-eposta>` Tag Helper sınıfları yazıldı.
+

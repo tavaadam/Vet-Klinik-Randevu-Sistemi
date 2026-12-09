@@ -12,6 +12,9 @@
         <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container">
                 <a class="navbar-brand fw-bold" asp-area="" asp-controller="Home" asp-action="Index">Pati Veteriner Kliniği</a>
+                <environment include="Development">
+                    <span class="badge bg-light text-secondary border me-2">Geliştirme Ortamı</span>
+                </environment>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
                         aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Menüyü Aç">
                     <span class="navbar-toggler-icon"></span>
@@ -31,6 +34,9 @@
                             <a class="nav-link text-dark" asp-area="" asp-controller="EvcilHayvan" asp-action="Index">Evcil Hayvanlar</a>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="AsiKaydi" asp-action="Index">Aşı Takvimi</a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Hakkımızda</a>
                         </li>
                     </ul>
@@ -41,7 +47,6 @@
 
     <div class="container">
         <main role="main" class="pb-3">
-            @* PRG (RedirectToAction) sonrasi TempData uzerinden gelen tek seferlik bildirim mesaji *@
             @if (TempData["BasariMesaji"] is string mesaj)
             {
                 <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -57,7 +62,9 @@
     <footer class="border-top footer text-muted mt-5 py-3">
         <div class="container d-flex flex-wrap justify-content-between align-items-center">
             <span>&copy; 2026 - Veteriner Kliniği Randevu ve Hasta Takip Sistemi</span>
-            <vc:klinik-ozet />
+            <cache expires-after="@TimeSpan.FromSeconds(15)">
+                <vc:klinik-ozet />
+            </cache>
         </div>
     </footer>
 

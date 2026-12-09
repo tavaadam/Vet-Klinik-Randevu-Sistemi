@@ -22,6 +22,14 @@
         <p class="mb-3"><strong>Hayvan Sahibi:</strong> @Model.SahipAdSoyad</p>
 
         <small class="text-muted d-block mb-3">İstek Metodu: @ViewData["IstekMetodu"]</small>
-        <a asp-controller="EvcilHayvan" asp-action="Index" class="btn btn-outline-secondary">Hasta Listesine Dön</a>
+        <div class="d-flex gap-2">
+            <a asp-controller="AsiKaydi" asp-action="Index" asp-route-hayvanId="@Model.Id" class="btn btn-primary">
+                Aşı Geçmişini Gör
+            </a>
+            <a asp-controller="AsiKaydi" asp-action="Ekle" asp-route-hayvanId="@Model.Id" class="btn btn-outline-success">
+                + Aşı Ekle
+            </a>
+            <a asp-controller="EvcilHayvan" asp-action="Index" class="btn btn-outline-secondary">Hasta Listesine Dön</a>
+        </div>
     </div>
 </div>

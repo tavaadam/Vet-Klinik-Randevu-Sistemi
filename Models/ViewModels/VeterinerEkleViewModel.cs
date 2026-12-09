@@ -1,11 +1,21 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace VetKlinikRandevuSistemi.Models.ViewModels;
 
 public class VeterinerEkleViewModel
 {
+    [Display(Name = "Hekim Adı Soyadı")]
     public string AdSoyad { get; set; } = string.Empty;
+
+    [Display(Name = "Uzmanlık Alanı")]
     public string Uzmanlik { get; set; } = string.Empty;
+
+    [Display(Name = "Çalışma Saatleri")]
     public string CalismaSaatleri { get; set; } = string.Empty;
+
+    [Display(Name = "Deneyim (Yıl)")]
     public int DeneyimYili { get; set; }
-    // Varsayilan deger false birakildi ki isaretlenmeyen checkbox form govdesinde gelmediginde false kalsin
+
+    [Display(Name = "Bugün randevu kabulüne müsait")]
     public bool BugunMusaitMi { get; set; }
 }

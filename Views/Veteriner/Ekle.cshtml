@@ -12,33 +12,39 @@
 
 <div class="card shadow-sm" style="max-width: 600px;">
     <div class="card-body">
-        <form method="post" action="/Veteriner/Ekle">
+        <form asp-controller="Veteriner" asp-action="Ekle" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
             <div class="mb-3">
-                <label for="AdSoyad" class="form-label">Hekim Adı Soyadı</label>
-                <input type="text" id="AdSoyad" name="AdSoyad" value="@Model.AdSoyad" class="form-control" placeholder="Örn: Dr. Selin Yıldız" required />
+                <label asp-for="AdSoyad" class="form-label"></label>
+                <input asp-for="AdSoyad" class="form-control" placeholder="Örn: Dr. Selin Yıldız" />
+                <span asp-validation-for="AdSoyad" class="text-danger small"></span>
             </div>
 
             <div class="mb-3">
-                <label for="Uzmanlik" class="form-label">Uzmanlık Alanı</label>
-                <input type="text" id="Uzmanlik" name="Uzmanlik" value="@Model.Uzmanlik" class="form-control" placeholder="Örn: Dahiliye ve Küçük Hayvan" required />
+                <label asp-for="Uzmanlik" class="form-label"></label>
+                <input asp-for="Uzmanlik" class="form-control" placeholder="Örn: Dahiliye ve Küçük Hayvan" />
+                <span asp-validation-for="Uzmanlik" class="text-danger small"></span>
             </div>
 
             <div class="row">
                 <div class="col-md-7 mb-3">
-                    <label for="CalismaSaatleri" class="form-label">Çalışma Saatleri</label>
-                    <input type="text" id="CalismaSaatleri" name="CalismaSaatleri" value="@Model.CalismaSaatleri" class="form-control" placeholder="09:00 - 17:30" />
+                    <label asp-for="CalismaSaatleri" class="form-label"></label>
+                    <input asp-for="CalismaSaatleri" class="form-control" placeholder="09:00 - 17:30" />
+                    <span asp-validation-for="CalismaSaatleri" class="text-danger small"></span>
                 </div>
 
                 <div class="col-md-5 mb-3">
-                    <label for="DeneyimYili" class="form-label">Deneyim (Yıl)</label>
-                    <input type="number" id="DeneyimYili" name="DeneyimYili" value="@Model.DeneyimYili" min="0" max="50" class="form-control" required />
+                    <label asp-for="DeneyimYili" class="form-label"></label>
+                    <input asp-for="DeneyimYili" class="form-control" min="0" max="50" />
+                    <span asp-validation-for="DeneyimYili" class="text-danger small"></span>
                 </div>
             </div>
 
             <div class="form-check mb-3">
-                @* Onay kutusu isaretli oldugunda value="true" gonderir; isaretlenmezse govdede yer almaz ve bool varsayilan false kalir *@
-                <input type="checkbox" id="BugunMusaitMi" name="BugunMusaitMi" value="true" checked="@Model.BugunMusaitMi" class="form-check-input" />
-                <label for="BugunMusaitMi" class="form-check-label">Bugün randevu kabulüne müsait</label>
+                @* bool ozellik icin InputTagHelper hem checkbox hem de hidden false alanini otomatik uretir *@
+                <input asp-for="BugunMusaitMi" class="form-check-input" />
+                <label asp-for="BugunMusaitMi" class="form-check-label"></label>
             </div>
 
             <div class="d-flex gap-2">

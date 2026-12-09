@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using VetKlinikRandevuSistemi.Models;
 using VetKlinikRandevuSistemi.Models.ViewModels;
 using VetKlinikRandevuSistemi.Services;
@@ -7,6 +8,8 @@ namespace VetKlinikRandevuSistemi.Controllers;
 
 public class EvcilHayvanController : Controller
 {
+    private static readonly string[] Turler = { "Kedi", "Köpek", "Kuş", "Kemirgen", "Diğer" };
+
     private readonly IEvcilHayvanServisi _evcilHayvanServisi;
 
     public EvcilHayvanController(IEvcilHayvanServisi evcilHayvanServisi)
@@ -34,8 +37,7 @@ public class EvcilHayvanController : Controller
                 .ToList();
         }
 
-        // Yan bilgiler ViewData ve ViewBag ile, sayfanin asil verisi @model ile tasinir
-        ViewData["SeciliTur"] = tur;
+        ViewBag.TurListesi = new SelectList(Turler, tur);
         ViewData["ArananKelime"] = kelime;
         ViewBag.OnayBekleyenSayisi = liste.Count(h => !h.KlinikOnayliMi);
 
@@ -56,7 +58,6 @@ public class EvcilHayvanController : Controller
             return NotFound();
         }
 
-        // HttpContext.Request kisayolu uzerinden istek metodunu yan bilgi olarak gosterelim
         ViewData["IstekMetodu"] = Request.Method;
         return View(hayvan);
     }
@@ -64,18 +65,22 @@ public class EvcilHayvanController : Controller
     [HttpGet]
     public IActionResult Ekle()
     {
+        ViewBag.TurListesi = new SelectList(Turler);
         return View(new EvcilHayvanEkleViewModel());
     }
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public IActionResult Ekle(EvcilHayvanEkleViewModel girdi)
     {
         if (!ModelState.IsValid ||
             string.IsNullOrWhiteSpace(girdi.Ad) ||
+            string.IsNullOrWhiteSpace(girdi.Tur) ||
             string.IsNullOrWhiteSpace(girdi.SahipAdSoyad) ||
             girdi.Kilo <= 0)
         {
-            ViewBag.HataMesaji = "Model bağlama veya veri kontrolü başarısız oldu. Lütfen tüm alanları doğru biçimde doldurunuz.";
+            ViewBag.HataMesaji = "Lütfen tüm alanları doğru biçimde doldurunuz.";
+            ViewBag.TurListesi = new SelectList(Turler, girdi.Tur);
             return View(girdi);
         }
 
@@ -87,17 +92,14 @@ public class EvcilHayvanController : Controller
             DogumTarihi = girdi.DogumTarihi,
             Kilo = girdi.Kilo,
             SahipAdSoyad = girdi.SahipAdSoyad.Trim(),
-            // Over-posting onlemi: kullanici formdan KlinikOnayliMi=true gonderse bile ViewModel'de karsiligi yoktur
             KlinikOnayliMi = false
         };
 
         _evcilHayvanServisi.Ekle(yeniHayvan);
 
-        // TempData basit serilestirilebilir metin tasir (nesnenin kendisi konmaz)
         TempData["BasariMesaji"] = $"'{yeniHayvan.Ad}' isimli evcil hayvan kaydı oluşturuldu (Klinik onayı bekliyor).";
         TempData["SonEklenenHayvan"] = yeniHayvan.Ad;
 
-        // Post-Redirect-Get (PRG): F5 yapildiginda ayni kaydin tekrar eklenmesini onler
         return RedirectToAction("Index");
     }
 }

@@ -1,10 +1,8 @@
 @model List<EvcilHayvan>
 @{
     ViewData["Title"] = "Evcil Hayvan Kayıtları";
-    var seciliTur = ViewData["SeciliTur"] as string;
     var arananKelime = ViewData["ArananKelime"] as string;
     var sonEklenen = TempData.Peek("SonEklenenHayvan") as string;
-    var turler = new[] { "Kedi", "Köpek", "Kuş", "Kemirgen", "Diğer" };
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -22,22 +20,10 @@
     <a asp-controller="EvcilHayvan" asp-action="Ekle" class="btn btn-success">+ Yeni Evcil Hayvan Ekle</a>
 </div>
 
-@* Okuma / filtreleme formu GET metodu kullanir; alanlar query string uzerinden [FromQuery] ile yakalanir *@
-<form method="get" action="/EvcilHayvan" class="row g-2 mb-4">
+<form asp-controller="EvcilHayvan" asp-action="Index" method="get" class="row g-2 mb-4">
     <div class="col-sm-4 col-md-3">
-        <select name="tur" class="form-select">
+        <select name="tur" asp-items="ViewBag.TurListesi" class="form-select">
             <option value="">Tüm Türler</option>
-            @foreach (var t in turler)
-            {
-                if (string.Equals(seciliTur, t, StringComparison.OrdinalIgnoreCase))
-                {
-                    <option value="@t" selected>@t</option>
-                }
-                else
-                {
-                    <option value="@t">@t</option>
-                }
-            }
         </select>
     </div>
     <div class="col-sm-5 col-md-5">
@@ -65,7 +51,7 @@ else
                     <th>Kilo</th>
                     <th>Sahibi</th>
                     <th>Klinik Durumu</th>
-                    <th>İşlem</th>
+                    <th>İşlemler</th>
                 </tr>
             </thead>
             <tbody>
@@ -88,8 +74,11 @@ else
                             }
                         </td>
                         <td>
-                            <a asp-controller="EvcilHayvan" asp-action="Detay" asp-route-id="@h.Id" class="btn btn-sm btn-outline-primary">
+                            <a asp-controller="EvcilHayvan" asp-action="Detay" asp-route-id="@h.Id" class="btn btn-sm btn-outline-primary me-1">
                                 Detay
+                            </a>
+                            <a asp-controller="AsiKaydi" asp-action="Index" asp-route-hayvanId="@h.Id" class="btn btn-sm btn-outline-secondary">
+                                Aşılar
                             </a>
                         </td>
                     </tr>
