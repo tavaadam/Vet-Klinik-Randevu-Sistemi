@@ -9,6 +9,7 @@ public class EvcilHayvan
     public DateTime DogumTarihi { get; set; }
     public decimal Kilo { get; set; }
     public string SahipAdSoyad { get; set; } = string.Empty;
+    public string? SahipTelefon { get; set; }
     // Yalnizca klinik/hekim onayladiginda true olur (formdan dogrudan degistirilemez)
     public bool KlinikOnayliMi { get; set; }
 }

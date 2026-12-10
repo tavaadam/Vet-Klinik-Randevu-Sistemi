@@ -71,29 +71,30 @@ public class VeterinerController : Controller
     [ValidateAntiForgeryToken]
     public IActionResult Ekle(VeterinerEkleViewModel girdi)
     {
-        if (!ModelState.IsValid ||
-            string.IsNullOrWhiteSpace(girdi.AdSoyad) ||
-            string.IsNullOrWhiteSpace(girdi.Uzmanlik) ||
-            girdi.DeneyimYili < 0)
+        if (!string.IsNullOrWhiteSpace(girdi.Eposta) &&
+            _veterinerServisi.HepsiniGetir().Any(v => string.Equals(v.Eposta, girdi.Eposta.Trim(), StringComparison.OrdinalIgnoreCase)))
         {
-            ViewBag.HataMesaji = "Lütfen hekim bilgilerini ve deneyim yılını eksiksiz giriniz.";
+            ModelState.AddModelError(nameof(VeterinerEkleViewModel.Eposta), "Bu e-posta adresiyle kayıtlı bir veteriner hekim zaten bulunmaktadır.");
+        }
+
+        if (!ModelState.IsValid)
+        {
             return View(girdi);
         }
 
         var yeniHekim = new Veteriner
         {
-            AdSoyad = girdi.AdSoyad.Trim(),
-            Uzmanlik = girdi.Uzmanlik.Trim(),
-            CalismaSaatleri = string.IsNullOrWhiteSpace(girdi.CalismaSaatleri)
-                ? "09:00 - 17:00"
-                : girdi.CalismaSaatleri.Trim(),
-            DeneyimYili = girdi.DeneyimYili,
+            AdSoyad = girdi.AdSoyad!.Trim(),
+            Uzmanlik = girdi.Uzmanlik!.Trim(),
+            Eposta = girdi.Eposta!.Trim(),
+            CalismaSaatleri = girdi.CalismaSaatleri!.Trim(),
+            DeneyimYili = girdi.DeneyimYili!.Value,
             BugunMusaitMi = girdi.BugunMusaitMi
         };
 
         _veterinerServisi.Ekle(yeniHekim);
 
         TempData["BasariMesaji"] = $"{yeniHekim.AdSoyad} hekim kadrosuna eklendi.";
-        return RedirectToAction("Index");
+        return RedirectToAction(nameof(Index));
     }
 }

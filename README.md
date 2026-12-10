@@ -52,3 +52,10 @@ Web Programlama dersi dönem projesi kapsamında ASP.NET Core MVC (.NET 10 LTS) 
 * Evcil hayvanların aşı geçmişi ve gelecek doz takibi için `AsiKaydi` modülü (`SelectList` ile hayvan seçimi destekli) sisteme dahil edildi.
 * Sayfa düzeyinde `<environment>` ve `<cache>` Tag Helper'ları kullanıldı; ayrıca `TagHelpers/` klasörü altında özel `<ucret>` ve `<klinik-eposta>` Tag Helper sınıfları yazıldı.
 
+### Hafta 6
+
+* ViewModel sınıflarına `DataAnnotations` doğrulama kuralları (`\[Required]`, `\[StringLength]`, `\[Range]`, `\[EmailAddress]`, `\[Compare]`, `\[RegularExpression]`) ve Türkçe `ErrorMessage` mesajları eklendi; zorunlu değer tipleri (`int?`, `decimal?`, `DateTime?`) nullable yapılarak bağlama hataları önlendi.
+* Özel doğrulama kuralları için `Validation/` klasöründe `BuyukHarfleBaslarAttribute` ve `GecmisTarihAttribute` sınıfları yazıldı; çoklu alan kontrolü için `IValidatableObject` (`AsiKaydiEkleViewModel` ve `HizmetEkleViewModel`) uygulandı.
+* Controller `POST` metotlarında mükerrer kayıt kontrolleri `ModelState.AddModelError` ile kanonik `ModelState.IsValid` yapısına taşındı.
+* Tüm form sayfalarında `\_ValidationScriptsPartial` ile istemci tarafı doğrulama (jQuery Validation + Unobtrusive) etkinleştirildi; Türkçe ondalık sayı uyumu için `Program.cs` içerisine `tr-TR` kültür ayarı (`UseRequestLocalization`) ve `wwwroot/js/dogrulama-tr.js` eklendi.
+

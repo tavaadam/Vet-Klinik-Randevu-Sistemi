@@ -67,27 +67,33 @@ public class HizmetController : Controller
     [ValidateAntiForgeryToken]
     public IActionResult Ekle(HizmetEkleViewModel girdi)
     {
-        if (!ModelState.IsValid || string.IsNullOrWhiteSpace(girdi.Ad) || girdi.SureDakika <= 0 || girdi.Ucret < 0)
+        // Is kurali denetimi: ayni isimde hizmet var mi? (IsValid kontrolunden once eklenir)
+        if (!string.IsNullOrWhiteSpace(girdi.Ad) &&
+            _hizmetServisi.HepsiniGetir().Any(h => string.Equals(h.Ad, girdi.Ad.Trim(), StringComparison.CurrentCultureIgnoreCase)))
         {
-            ViewBag.HataMesaji = "Lütfen hizmet adını, süresini ve ücretini geçerli değerlerle doldurunuz.";
+            ModelState.AddModelError(nameof(HizmetEkleViewModel.Ad), "Bu isimde bir klinik hizmeti zaten kayıtlıdır.");
+        }
+
+        if (!ModelState.IsValid)
+        {
             ViewBag.BilgiNotu = "Yeni tanımlanan klinik hizmetleri varsayılan olarak aktif durumda kaydedilir.";
             return View(girdi);
         }
 
         var yeniHizmet = new Hizmet
         {
-            Ad = girdi.Ad.Trim(),
+            Ad = girdi.Ad!.Trim(),
             Aciklama = string.IsNullOrWhiteSpace(girdi.Aciklama)
                 ? "Klinik standart hizmet uygulaması."
                 : girdi.Aciklama.Trim(),
-            SureDakika = girdi.SureDakika,
-            Ucret = girdi.Ucret,
+            SureDakika = girdi.SureDakika!.Value,
+            Ucret = girdi.Ucret!.Value,
             AktifMi = true
         };
 
         _hizmetServisi.Ekle(yeniHizmet);
 
         TempData["BasariMesaji"] = $"'{yeniHizmet.Ad}' hizmeti başarıyla eklendi.";
-        return RedirectToAction("Index");
+        return RedirectToAction(nameof(Index));
     }
 }

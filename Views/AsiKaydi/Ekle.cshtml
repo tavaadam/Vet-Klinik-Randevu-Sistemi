@@ -5,20 +5,15 @@
 
 <h2 class="mb-3">Yeni Aşı Kaydı Oluştur</h2>
 
-@if (ViewBag.HataMesaji != null)
-{
-    <div class="alert alert-danger py-2">@ViewBag.HataMesaji</div>
-}
-
 <div class="card shadow-sm" style="max-width: 620px;">
     <div class="card-body">
         <form asp-controller="AsiKaydi" asp-action="Ekle" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 mb-3"></div>
 
             <div class="mb-3">
                 <label asp-for="EvcilHayvanId" class="form-label"></label>
                 <select asp-for="EvcilHayvanId" asp-items="ViewBag.HayvanListesi" class="form-select">
-                    <option value="0">-- Evcil Hayvan Seçiniz --</option>
+                    <option value="">-- Evcil Hayvan Seçiniz --</option>
                 </select>
                 <span asp-validation-for="EvcilHayvanId" class="text-danger small"></span>
             </div>
@@ -56,3 +51,7 @@
         </form>
     </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

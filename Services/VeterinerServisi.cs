@@ -11,6 +11,7 @@ public class VeterinerServisi : IVeterinerServisi
             Id = 1,
             AdSoyad = "Dr. Ahmet Yılmaz",
             Uzmanlik = "Cerrahi ve Küçük Hayvan",
+            Eposta = "ahmet.yilmaz@pativeteriner.com",
             CalismaSaatleri = "09:00 - 17:00",
             DeneyimYili = 9,
             BugunMusaitMi = true
@@ -20,6 +21,7 @@ public class VeterinerServisi : IVeterinerServisi
             Id = 2,
             AdSoyad = "Dr. Zeynep Kaya",
             Uzmanlik = "Dahiliye ve Aşılama",
+            Eposta = "zeynep.kaya@pativeteriner.com",
             CalismaSaatleri = "09:30 - 18:00",
             DeneyimYili = 6,
             BugunMusaitMi = true
@@ -29,6 +31,7 @@ public class VeterinerServisi : IVeterinerServisi
             Id = 3,
             AdSoyad = "Dr. Murat Demir",
             Uzmanlik = "Dermatoloji ve Egzotik Hayvan",
+            Eposta = "murat.demir@pativeteriner.com",
             CalismaSaatleri = "10:00 - 18:30",
             DeneyimYili = 5,
             BugunMusaitMi = false

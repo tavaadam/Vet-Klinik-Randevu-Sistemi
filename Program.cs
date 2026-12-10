@@ -1,3 +1,5 @@
+using System.Globalization;
+using Microsoft.AspNetCore.Localization;
 using VetKlinikRandevuSistemi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -27,6 +29,16 @@ app.Use(async (context, next) =>
 });
 
 app.UseHttpsRedirection();
+
+// Sayi ve tarih baglamada istemci ile sunucunun ayni dili (tr-TR) kullanmasi icin kultur ayari
+var turkceKultur = new CultureInfo("tr-TR");
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(turkceKultur),
+    SupportedCultures = new List<CultureInfo> { turkceKultur },
+    SupportedUICultures = new List<CultureInfo> { turkceKultur }
+});
+
 app.UseRouting();
 
 app.UseAuthorization();

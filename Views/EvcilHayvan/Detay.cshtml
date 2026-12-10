@@ -19,7 +19,8 @@
         <p class="mb-2"><strong>Tür ve Irk:</strong> @Model.Tur / @Model.Irk</p>
         <p class="mb-2"><strong>Doğum Tarihi:</strong> @Model.DogumTarihi.ToString("dd.MM.yyyy")</p>
         <p class="mb-2"><strong>Güncel Kilo:</strong> @Model.Kilo.ToString("0.0") kg</p>
-        <p class="mb-3"><strong>Hayvan Sahibi:</strong> @Model.SahipAdSoyad</p>
+        <p class="mb-2"><strong>Hayvan Sahibi:</strong> @Model.SahipAdSoyad</p>
+        <p class="mb-3"><strong>İletişim Telefonu:</strong> @(Model.SahipTelefon ?? "Belirtilmedi")</p>
 
         <small class="text-muted d-block mb-3">İstek Metodu: @ViewData["IstekMetodu"]</small>
         <div class="d-flex gap-2">

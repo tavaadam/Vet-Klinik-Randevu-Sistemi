@@ -15,6 +15,7 @@ public class EvcilHayvanServisi : IEvcilHayvanServisi
             DogumTarihi = new DateTime(2023, 4, 15),
             Kilo = 4.2m,
             SahipAdSoyad = "Ayşe Demir",
+            SahipTelefon = "05321234567",
             KlinikOnayliMi = true
         },
         new EvcilHayvan
@@ -26,6 +27,7 @@ public class EvcilHayvanServisi : IEvcilHayvanServisi
             DogumTarihi = new DateTime(2021, 9, 10),
             Kilo = 28.5m,
             SahipAdSoyad = "Mehmet Çelik",
+            SahipTelefon = "05439876543",
             KlinikOnayliMi = true
         },
         new EvcilHayvan
@@ -37,6 +39,7 @@ public class EvcilHayvanServisi : IEvcilHayvanServisi
             DogumTarihi = new DateTime(2024, 2, 20),
             Kilo = 0.1m,
             SahipAdSoyad = "Elif Şahin",
+            SahipTelefon = null,
             KlinikOnayliMi = false
         }
     };

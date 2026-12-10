@@ -73,25 +73,34 @@ public class EvcilHayvanController : Controller
     [ValidateAntiForgeryToken]
     public IActionResult Ekle(EvcilHayvanEkleViewModel girdi)
     {
-        if (!ModelState.IsValid ||
-            string.IsNullOrWhiteSpace(girdi.Ad) ||
-            string.IsNullOrWhiteSpace(girdi.Tur) ||
-            string.IsNullOrWhiteSpace(girdi.SahipAdSoyad) ||
-            girdi.Kilo <= 0)
+        // Model duzeyinde is kurali hatasi (asp-validation-summary="ModelOnly" icinde gosterilir)
+        if (!string.IsNullOrWhiteSpace(girdi.Ad) && !string.IsNullOrWhiteSpace(girdi.SahipAdSoyad))
         {
-            ViewBag.HataMesaji = "Lütfen tüm alanları doğru biçimde doldurunuz.";
+            var mukerrerKayit = _evcilHayvanServisi.HepsiniGetir().Any(h =>
+                string.Equals(h.Ad, girdi.Ad.Trim(), StringComparison.CurrentCultureIgnoreCase) &&
+                string.Equals(h.SahipAdSoyad, girdi.SahipAdSoyad.Trim(), StringComparison.CurrentCultureIgnoreCase));
+
+            if (mukerrerKayit)
+            {
+                ModelState.AddModelError(string.Empty, "Bu hayvan sahibine ait aynı isimde bir evcil hayvan kaydı zaten mevcuttur.");
+            }
+        }
+
+        if (!ModelState.IsValid)
+        {
             ViewBag.TurListesi = new SelectList(Turler, girdi.Tur);
             return View(girdi);
         }
 
         var yeniHayvan = new EvcilHayvan
         {
-            Ad = girdi.Ad.Trim(),
-            Tur = girdi.Tur.Trim(),
+            Ad = girdi.Ad!.Trim(),
+            Tur = girdi.Tur!.Trim(),
             Irk = string.IsNullOrWhiteSpace(girdi.Irk) ? "Belirtilmedi" : girdi.Irk.Trim(),
-            DogumTarihi = girdi.DogumTarihi,
-            Kilo = girdi.Kilo,
-            SahipAdSoyad = girdi.SahipAdSoyad.Trim(),
+            DogumTarihi = girdi.DogumTarihi!.Value,
+            Kilo = girdi.Kilo!.Value,
+            SahipAdSoyad = girdi.SahipAdSoyad!.Trim(),
+            SahipTelefon = string.IsNullOrWhiteSpace(girdi.SahipTelefon) ? null : girdi.SahipTelefon.Trim(),
             KlinikOnayliMi = false
         };
 
@@ -100,6 +109,6 @@ public class EvcilHayvanController : Controller
         TempData["BasariMesaji"] = $"'{yeniHayvan.Ad}' isimli evcil hayvan kaydı oluşturuldu (Klinik onayı bekliyor).";
         TempData["SonEklenenHayvan"] = yeniHayvan.Ad;
 
-        return RedirectToAction("Index");
+        return RedirectToAction(nameof(Index));
     }
 }
