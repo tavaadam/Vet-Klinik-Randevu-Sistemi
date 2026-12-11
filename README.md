@@ -59,3 +59,11 @@ Web Programlama dersi dönem projesi kapsamında ASP.NET Core MVC (.NET 10 LTS) 
 * Controller `POST` metotlarında mükerrer kayıt kontrolleri `ModelState.AddModelError` ile kanonik `ModelState.IsValid` yapısına taşındı.
 * Tüm form sayfalarında `\_ValidationScriptsPartial` ile istemci tarafı doğrulama (jQuery Validation + Unobtrusive) etkinleştirildi; Türkçe ondalık sayı uyumu için `Program.cs` içerisine `tr-TR` kültür ayarı (`UseRequestLocalization`) ve `wwwroot/js/dogrulama-tr.js` eklendi.
 
+### Hafta 7
+
+* `Program.cs` içerisine `AddDistributedMemoryCache`, `AddSession` (`IdleTimeout = 20 dk`, `HttpOnly`, `SameSite = Lax`) ve `UseSession` middleware yapılandırması eklendi.
+* İncelenen son klinik hizmetini hatırlamak (`SonIncelenenHizmet`) ve açık/koyu görünüm tercihini saklamak (`Tema`) için `CookieOptions` ile kalıcı Cookie yazma, `int.TryParse` ile güvenli okuma ve `Response.Cookies.Delete` ile silme işlemleri uygulandı.
+* Session üzerinde karmaşık nesne listesi saklayabilmek için `SessionUzantilari` (`NesneYaz<T>` ve `NesneOku<T>`) JSON serileştirme metotları yazıldı.
+* Randevu öncesi seçilen işlemleri tutan **Hizmet Planlama Sepeti** (`SepetSatiri`, `SepetController`) ve üst menüde anlık adet gösteren `SepetRozetiViewComponent` (`<vc:sepet-rozeti />`) geliştirildi.
+* Yetki bilgisinin istemci tarafında (Cookie) tutulmasının oluşturacağı güvenlik açığını önlemek amacıyla geçici aktif rol bilgisi (`Uye` / `Veteriner`) sunucu tarafında `Session` üzerinde tutuldu (`OturumController`) ve hasta kayıt onaylama işleminde sunucu kontrolü yapıldı.
+

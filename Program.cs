@@ -11,6 +11,16 @@ builder.Services.AddScoped<IVeterinerServisi, VeterinerServisi>();
 builder.Services.AddScoped<IEvcilHayvanServisi, EvcilHayvanServisi>();
 builder.Services.AddScoped<IAsiKaydiServisi, AsiKaydiServisi>();
 
+// Hafta 7: Session servis kaydi (bellek ici dagitik onbellek ile)
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(20);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+});
+
 var app = builder.Build();
 
 // HTTP istek hatti (Middleware Pipeline)
@@ -42,6 +52,9 @@ app.UseRequestLocalization(new RequestLocalizationOptions
 app.UseRouting();
 
 app.UseAuthorization();
+
+// Hafta 7: Session middleware'i (action ve view component'lerden once calismalidir)
+app.UseSession();
 
 app.MapStaticAssets();
 

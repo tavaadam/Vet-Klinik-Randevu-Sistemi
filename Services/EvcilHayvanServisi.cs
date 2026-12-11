@@ -60,4 +60,16 @@ public class EvcilHayvanServisi : IEvcilHayvanServisi
         yeniHayvan.Id = yeniId;
         _hayvanlar.Add(yeniHayvan);
     }
+
+    public bool KlinikOnayla(int id)
+    {
+        var hayvan = IdIleGetir(id);
+        if (hayvan == null)
+        {
+            return false;
+        }
+
+        hayvan.KlinikOnayliMi = true;
+        return true;
+    }
 }

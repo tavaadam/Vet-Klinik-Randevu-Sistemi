@@ -1,0 +1,74 @@
+@{
+    ViewData["Title"] = "Oturum ve Durum Yönetimi";
+    var aktifRol = ViewData["AktifRol"] as string ?? "Uye";
+    var sonHizmetAdi = ViewData["SonHizmetAdi"] as string;
+}
+
+<h2 class="mb-3">Oturum (Session) ve Çerez (Cookie) Durumu</h2>
+<p class="text-muted">
+    Kimlik doğrulama (Identity) modülü eklenene kadar rol simülasyonu güvenlik gereği tarayıcı çerezinde değil, sunucu tarafındaki <strong>Session</strong> üzerinde tutulmaktadır.
+</p>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <div class="card h-100 shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Sunucu Tarafı (Session) Bilgileri</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-2">
+                    <strong>Aktif Oturum Rolü:</strong>
+                    <span class="badge @(aktifRol == "Veteriner" ? "bg-success" : "bg-primary")">@aktifRol</span>
+                </p>
+                <p class="mb-2">
+                    <strong>Planlama Sepetindeki Hizmet Adedi:</strong> @ViewData["SepetKalemSayisi"]
+                </p>
+                <p class="mb-3">
+                    <strong>Sepet Sayfası Ziyaret Sayacı:</strong> @ViewData["SepetGoruntulemeSayisi"]
+                </p>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <form asp-controller="Oturum" asp-action="RolDegistir" method="post">
+                        <input type="hidden" name="yeniRol" value="Uye" />
+                        <button type="submit" class="btn btn-sm btn-outline-primary" disabled="@(aktifRol == "Uye")">
+                            Üye (Hayvan Sahibi) Modu
+                        </button>
+                    </form>
+
+                    <form asp-controller="Oturum" asp-action="RolDegistir" method="post">
+                        <input type="hidden" name="yeniRol" value="Veteriner" />
+                        <button type="submit" class="btn btn-sm btn-outline-success" disabled="@(aktifRol == "Veteriner")">
+                            Veteriner Hekim Modu
+                        </button>
+                    </form>
+
+                    <form asp-controller="Oturum" asp-action="OturumuSifirla" method="post">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Session Sıfırla</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <div class="card h-100 shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Tarayıcı Tarafı (Cookie) Tercihleri</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-2">
+                    <strong>Görünüm Teması (<code>Tema</code>):</strong> @ViewData["SeciliTema"]
+                </p>
+                <p class="mb-3">
+                    <strong>Son İncelenen Hizmet (<code>SonIncelenenHizmet</code>):</strong>
+                    @(sonHizmetAdi ?? "Henüz bir hizmet detayı incelenmedi")
+                </p>
+
+                <small class="text-muted d-block">
+                    Tarayıcıdan gelen aktif çerez anahtarları (@Context.Request.Cookies.Count adet):
+                    @string.Join(", ", Context.Request.Cookies.Keys)
+                </small>
+            </div>
+        </div>
+    </div>
+</div>

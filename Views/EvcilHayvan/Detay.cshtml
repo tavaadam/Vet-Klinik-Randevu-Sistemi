@@ -1,9 +1,10 @@
 @model EvcilHayvan
 @{
     ViewData["Title"] = Model.Ad + " - Hasta Kartı";
+    var aktifRol = ViewData["AktifRol"] as string ?? "Uye";
 }
 
-<div class="card shadow-sm mt-3" style="max-width: 620px;">
+<div class="card shadow-sm mt-3" style="max-width: 640px;">
     <div class="card-header bg-white d-flex justify-content-between align-items-center">
         <h3 class="mb-0">@Model.Ad</h3>
         @if (Model.KlinikOnayliMi)
@@ -22,8 +23,17 @@
         <p class="mb-2"><strong>Hayvan Sahibi:</strong> @Model.SahipAdSoyad</p>
         <p class="mb-3"><strong>İletişim Telefonu:</strong> @(Model.SahipTelefon ?? "Belirtilmedi")</p>
 
-        <small class="text-muted d-block mb-3">İstek Metodu: @ViewData["IstekMetodu"]</small>
-        <div class="d-flex gap-2">
+        <small class="text-muted d-block mb-3">
+            İstek Metodu: @ViewData["IstekMetodu"] | Aktif Oturum Rolü (Session): <strong>@aktifRol</strong>
+        </small>
+
+        <div class="d-flex flex-wrap gap-2">
+            @if (!Model.KlinikOnayliMi && aktifRol == "Veteriner")
+            {
+                <form asp-controller="EvcilHayvan" asp-action="Onayla" asp-route-id="@Model.Id" method="post">
+                    <button type="submit" class="btn btn-success">Klinik Kaydını Onayla</button>
+                </form>
+            }
             <a asp-controller="AsiKaydi" asp-action="Index" asp-route-hayvanId="@Model.Id" class="btn btn-primary">
                 Aşı Geçmişini Gör
             </a>

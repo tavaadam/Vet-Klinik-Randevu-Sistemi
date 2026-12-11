@@ -34,3 +34,39 @@ body {
   margin-bottom: 0;
   padding-left: 1.2rem;
 }
+
+/* Hafta 7: Cookie tabanli koyu tema tercihi */
+body.tema-koyu {
+  background-color: #181a1b;
+  color: #e8e6e3;
+}
+
+body.tema-koyu .navbar,
+body.tema-koyu .card,
+body.tema-koyu .card-header,
+body.tema-koyu .list-group-item,
+body.tema-koyu .table,
+body.tema-koyu .bg-white,
+body.tema-koyu .bg-light {
+  background-color: #232629 !important;
+  color: #e8e6e3 !important;
+  border-color: #3a3f44 !important;
+}
+
+body.tema-koyu .nav-link,
+body.tema-koyu .navbar-brand,
+body.tema-koyu .text-dark {
+  color: #e8e6e3 !important;
+}
+
+body.tema-koyu .text-muted,
+body.tema-koyu .text-secondary {
+  color: #b0b6bc !important;
+}
+
+body.tema-koyu .form-control,
+body.tema-koyu .form-select {
+  background-color: #1e2124;
+  color: #e8e6e3;
+  border-color: #454b50;
+}

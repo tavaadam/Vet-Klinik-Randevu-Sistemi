@@ -1,6 +1,7 @@
 @model List<Hizmet>
 @{
     ViewData["Title"] = "Klinik Hizmetleri";
+    var sonIncelenen = ViewData["SonIncelenenHizmet"] as Hizmet;
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -10,6 +11,21 @@
     </div>
     <a asp-controller="Hizmet" asp-action="Ekle" class="btn btn-success">+ Yeni Hizmet Ekle</a>
 </div>
+
+@if (sonIncelenen != null)
+{
+    <div class="alert alert-light border d-flex flex-wrap justify-content-between align-items-center py-2 mb-3">
+        <div>
+            <small class="text-muted">Son incelediğiniz hizmet (Cookie):</small>
+            <a asp-controller="Hizmet" asp-action="Detay" asp-route-id="@sonIncelenen.Id" class="fw-semibold ms-1">
+                @sonIncelenen.Ad
+            </a>
+        </div>
+        <form asp-controller="Hizmet" asp-action="SonIncelenenTemizle" method="post" class="ms-2">
+            <button type="submit" class="btn btn-sm btn-outline-secondary">Geçmişi Temizle</button>
+        </form>
+    </div>
+}
 
 <form asp-controller="Hizmet" asp-action="Ara" method="get" class="row g-2 mb-4">
     <div class="col-sm-8 col-md-6">

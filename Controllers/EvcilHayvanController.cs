@@ -59,7 +59,30 @@ public class EvcilHayvanController : Controller
         }
 
         ViewData["IstekMetodu"] = Request.Method;
+        // Yetki bilgisi Cookie'den degil, yalnizca sunucu tarafindaki Session'dan okunur
+        ViewData["AktifRol"] = HttpContext.Session.GetString("AktifRol") ?? "Uye";
         return View(hayvan);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Onayla(int id)
+    {
+        // Hafta 7 Guvenlik Kurali: Rol kontrolu istemci verisinden (Cookie) degil Session'dan yapilir
+        var aktifRol = HttpContext.Session.GetString("AktifRol") ?? "Uye";
+        if (aktifRol != "Veteriner")
+        {
+            TempData["UyariMesaji"] = "Hasta kaydını onaylamak için oturum rolünüzün 'Veteriner' olması gerekir.";
+            return RedirectToAction(nameof(Detay), new { id });
+        }
+
+        if (!_evcilHayvanServisi.KlinikOnayla(id))
+        {
+            return NotFound();
+        }
+
+        TempData["BasariMesaji"] = "Evcil hayvan kaydı klinik tarafından onaylandı.";
+        return RedirectToAction(nameof(Detay), new { id });
     }
 
     [HttpGet]
@@ -73,7 +96,6 @@ public class EvcilHayvanController : Controller
     [ValidateAntiForgeryToken]
     public IActionResult Ekle(EvcilHayvanEkleViewModel girdi)
     {
-        // Model duzeyinde is kurali hatasi (asp-validation-summary="ModelOnly" icinde gosterilir)
         if (!string.IsNullOrWhiteSpace(girdi.Ad) && !string.IsNullOrWhiteSpace(girdi.SahipAdSoyad))
         {
             var mukerrerKayit = _evcilHayvanServisi.HepsiniGetir().Any(h =>

@@ -1,0 +1,87 @@
+@model List<SepetSatiri>
+@{
+    ViewData["Title"] = "Hizmet Planlama Sepeti";
+    var toplamSure = Model.Sum(s => s.SureDakika * s.Adet);
+    var toplamTutar = Model.Sum(s => s.BirimUcret * s.Adet);
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">Hizmet Planlama Sepetim</h2>
+        <small class="text-muted">
+            Randevu öncesi seçtiğiniz işlemler oturum (Session) süresince burada saklanır.
+            (Bu oturumdaki görüntüleme: <strong>@ViewData["SepetGoruntulemeSayisi"]</strong>)
+        </small>
+    </div>
+    @if (Model.Count > 0)
+    {
+        <form asp-controller="Sepet" asp-action="Temizle" method="post">
+            <button type="submit" class="btn btn-outline-danger btn-sm">Planı Temizle</button>
+        </form>
+    }
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">
+        Planlama sepetinizde henüz seçili bir klinik hizmeti bulunmuyor.
+        <a asp-controller="Hizmet" asp-action="Index" class="alert-link ms-1">Hizmetleri incelemek için tıklayınız.</a>
+    </div>
+}
+else
+{
+    <div class="table-responsive mb-3">
+        <table class="table table-bordered align-middle bg-white">
+            <thead class="table-light">
+                <tr>
+                    <th>Hizmet Adı</th>
+                    <th>Birim Süre</th>
+                    <th>Birim Ücret</th>
+                    <th class="text-center">Evcil Hayvan / İşlem Adedi</th>
+                    <th>Ara Toplam</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var satir in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">
+                            <a asp-controller="Hizmet" asp-action="Detay" asp-route-id="@satir.HizmetId">
+                                @satir.HizmetAdi
+                            </a>
+                        </td>
+                        <td>@satir.SureDakika dk</td>
+                        <td><ucret tutar="@satir.BirimUcret" /></td>
+                        <td class="text-center">
+                            <div class="d-inline-flex align-items-center gap-2">
+                                <form asp-controller="Sepet" asp-action="Azalt" asp-route-id="@satir.HizmetId" method="post">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary px-2">-</button>
+                                </form>
+                                <strong>@satir.Adet</strong>
+                                <form asp-controller="Sepet" asp-action="Ekle" asp-route-id="@satir.HizmetId" method="post">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary px-2">+</button>
+                                </form>
+                            </div>
+                        </td>
+                        <td><ucret tutar="@(satir.BirimUcret * satir.Adet)" /></td>
+                        <td>
+                            <form asp-controller="Sepet" asp-action="Sil" asp-route-id="@satir.HizmetId" method="post">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Kaldır</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot class="table-light">
+                <tr>
+                    <th colspan="3" class="text-end">Tahmini Toplam Süre ve Tutar:</th>
+                    <th class="text-center">@toplamSure dakika</th>
+                    <th colspan="2"><ucret tutar="@toplamTutar" /></th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <a asp-controller="Hizmet" asp-action="Index" class="btn btn-outline-primary">+ Başka Hizmet Ekle</a>
+}

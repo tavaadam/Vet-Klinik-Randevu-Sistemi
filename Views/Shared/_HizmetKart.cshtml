@@ -1,5 +1,5 @@
 @model Hizmet
-@* Tekrar eden hizmet karti icin Partial View; ozel <ucret> Tag Helper kullanildi *@
+@* Tekrar eden hizmet karti icin Partial View; ozel <ucret> Tag Helper ve Session sepetine ekleme formu icerir *@
 <div class="col-md-4 mb-3">
     <div class="card h-100 shadow-sm">
         <div class="card-body d-flex flex-column">
@@ -9,9 +9,14 @@
                 <span class="badge bg-secondary">@Model.SureDakika dk</span>
                 <ucret tutar="@Model.Ucret" />
             </div>
-            <a asp-controller="Hizmet" asp-action="Detay" asp-route-id="@Model.Id" class="btn btn-outline-primary btn-sm mt-3">
-                Detayları Gör
-            </a>
+            <div class="d-flex gap-2 mt-3">
+                <a asp-controller="Hizmet" asp-action="Detay" asp-route-id="@Model.Id" class="btn btn-outline-primary btn-sm flex-grow-1">
+                    Detayları Gör
+                </a>
+                <form asp-controller="Sepet" asp-action="Ekle" asp-route-id="@Model.Id" method="post">
+                    <button type="submit" class="btn btn-primary btn-sm">+ Plana Ekle</button>
+                </form>
+            </div>
         </div>
     </div>
 </div>

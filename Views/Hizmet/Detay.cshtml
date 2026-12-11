@@ -23,7 +23,12 @@
                 <ucret tutar="@(Model.Ucret * 0.90m)" />
             </li>
         </ul>
-        <a asp-controller="Hizmet" asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
+        <div class="d-flex gap-2">
+            <form asp-controller="Sepet" asp-action="Ekle" asp-route-id="@Model.Id" method="post">
+                <button type="submit" class="btn btn-primary">+ Hizmet Planıma Ekle</button>
+            </form>
+            <a asp-controller="Hizmet" asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
+        </div>
     </div>
 </div>
 

@@ -7,6 +7,7 @@ namespace VetKlinikRandevuSistemi.Controllers;
 
 public class HizmetController : Controller
 {
+    private const string SonHizmetCerezAdi = "SonIncelenenHizmet";
     private readonly IHizmetServisi _hizmetServisi;
 
     public HizmetController(IHizmetServisi hizmetServisi)
@@ -17,6 +18,12 @@ public class HizmetController : Controller
     [HttpGet]
     public IActionResult Index()
     {
+        // Cookie istemciden geldigi icin int.Parse yerine int.TryParse ile guvenli okunur
+        if (int.TryParse(Request.Cookies[SonHizmetCerezAdi], out var sonHizmetId))
+        {
+            ViewData["SonIncelenenHizmet"] = _hizmetServisi.IdIleGetir(sonHizmetId);
+        }
+
         var hizmetler = _hizmetServisi.HepsiniGetir();
         return View(hizmetler);
     }
@@ -35,7 +42,24 @@ public class HizmetController : Controller
             return NotFound();
         }
 
+        // Son incelenen hizmet numarasini 30 gunluk kalici cookie olarak tarayiciya yazdir
+        Response.Cookies.Append(SonHizmetCerezAdi, hizmet.Id.ToString(), new CookieOptions
+        {
+            Expires = DateTimeOffset.Now.AddDays(30),
+            HttpOnly = true,
+            Secure = Request.IsHttps,
+            SameSite = SameSiteMode.Lax
+        });
+
         return View(hizmet);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult SonIncelenenTemizle()
+    {
+        Response.Cookies.Delete(SonHizmetCerezAdi);
+        return RedirectToAction(nameof(Index));
     }
 
     [HttpGet]
@@ -67,7 +91,6 @@ public class HizmetController : Controller
     [ValidateAntiForgeryToken]
     public IActionResult Ekle(HizmetEkleViewModel girdi)
     {
-        // Is kurali denetimi: ayni isimde hizmet var mi? (IsValid kontrolunden once eklenir)
         if (!string.IsNullOrWhiteSpace(girdi.Ad) &&
             _hizmetServisi.HepsiniGetir().Any(h => string.Equals(h.Ad, girdi.Ad.Trim(), StringComparison.CurrentCultureIgnoreCase)))
         {
