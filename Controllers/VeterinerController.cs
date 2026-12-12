@@ -15,10 +15,18 @@ public class VeterinerController : Controller
     }
 
     [HttpGet]
-    public IActionResult Index()
+    public IActionResult Index([FromQuery] string? sirala)
     {
-        var hekimler = _veterinerServisi.HepsiniGetir();
-        return View(hekimler);
+        IEnumerable<Veteriner> sorgu = _veterinerServisi.HepsiniGetir();
+
+        sorgu = sirala switch
+        {
+            "deneyim" => sorgu.OrderByDescending(v => v.DeneyimYili).ThenBy(v => v.AdSoyad),
+            _ => sorgu.OrderBy(v => v.AdSoyad)
+        };
+
+        ViewData["Sirala"] = sirala;
+        return View(sorgu.ToList());
     }
 
     [HttpGet]
@@ -49,7 +57,8 @@ public class VeterinerController : Controller
         }
 
         var sonuclar = _veterinerServisi.HepsiniGetir()
-            .Where(v => v.Uzmanlik.Contains(uzmanlik, StringComparison.OrdinalIgnoreCase))
+            .Where(v => v.Uzmanlik.Contains(uzmanlik.Trim(), StringComparison.CurrentCultureIgnoreCase))
+            .OrderBy(v => v.AdSoyad)
             .ToList();
 
         return View(sonuclar);

@@ -18,27 +18,36 @@ public class EvcilHayvanController : Controller
     }
 
     [HttpGet]
-    public IActionResult Index([FromQuery] string? tur, [FromQuery] string? kelime)
+    public IActionResult Index([FromQuery] string? tur, [FromQuery] string? kelime, [FromQuery] string? sirala)
     {
-        var liste = _evcilHayvanServisi.HepsiniGetir();
+        IEnumerable<EvcilHayvan> sorgu = _evcilHayvanServisi.HepsiniGetir();
 
         if (!string.IsNullOrWhiteSpace(tur))
         {
-            liste = liste
-                .Where(h => h.Tur.Equals(tur, StringComparison.OrdinalIgnoreCase))
-                .ToList();
+            sorgu = sorgu.Where(h => string.Equals(h.Tur, tur, StringComparison.CurrentCultureIgnoreCase));
         }
 
         if (!string.IsNullOrWhiteSpace(kelime))
         {
-            liste = liste
-                .Where(h => h.Ad.Contains(kelime, StringComparison.OrdinalIgnoreCase) ||
-                            h.SahipAdSoyad.Contains(kelime, StringComparison.OrdinalIgnoreCase))
-                .ToList();
+            var aranan = kelime.Trim();
+            sorgu = sorgu.Where(h =>
+                h.Ad.Contains(aranan, StringComparison.CurrentCultureIgnoreCase) ||
+                h.SahipAdSoyad.Contains(aranan, StringComparison.CurrentCultureIgnoreCase));
         }
+
+        sorgu = sirala switch
+        {
+            "kilo-azalan" => sorgu.OrderByDescending(h => h.Kilo).ThenBy(h => h.Ad),
+            "dogum-yeni" => sorgu.OrderByDescending(h => h.DogumTarihi).ThenBy(h => h.Ad),
+            _ => sorgu.OrderBy(h => h.Ad)
+        };
+
+        // Sorguyu tek seferde calistirip listeye aliyoruz (Count ve View ayni listeyi kullanir)
+        var liste = sorgu.ToList();
 
         ViewBag.TurListesi = new SelectList(Turler, tur);
         ViewData["ArananKelime"] = kelime;
+        ViewData["SeciliSirala"] = sirala;
         ViewBag.OnayBekleyenSayisi = liste.Count(h => !h.KlinikOnayliMi);
 
         return View(liste);
@@ -59,7 +68,6 @@ public class EvcilHayvanController : Controller
         }
 
         ViewData["IstekMetodu"] = Request.Method;
-        // Yetki bilgisi Cookie'den degil, yalnizca sunucu tarafindaki Session'dan okunur
         ViewData["AktifRol"] = HttpContext.Session.GetString("AktifRol") ?? "Uye";
         return View(hayvan);
     }
@@ -68,7 +76,6 @@ public class EvcilHayvanController : Controller
     [ValidateAntiForgeryToken]
     public IActionResult Onayla(int id)
     {
-        // Hafta 7 Guvenlik Kurali: Rol kontrolu istemci verisinden (Cookie) degil Session'dan yapilir
         var aktifRol = HttpContext.Session.GetString("AktifRol") ?? "Uye";
         if (aktifRol != "Veteriner")
         {

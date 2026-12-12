@@ -41,6 +41,30 @@ public class EvcilHayvanServisi : IEvcilHayvanServisi
             SahipAdSoyad = "Elif Şahin",
             SahipTelefon = null,
             KlinikOnayliMi = false
+        },
+        new EvcilHayvan
+        {
+            Id = 4,
+            Ad = "Duman",
+            Tur = "Kedi",
+            Irk = "British Shorthair",
+            DogumTarihi = new DateTime(2022, 11, 5),
+            Kilo = 5.4m,
+            SahipAdSoyad = "Ayşe Demir",
+            SahipTelefon = "05321234567",
+            KlinikOnayliMi = true
+        },
+        new EvcilHayvan
+        {
+            Id = 5,
+            Ad = "Tarçın",
+            Tur = "Köpek",
+            Irk = "Cocker",
+            DogumTarihi = new DateTime(2023, 1, 25),
+            Kilo = 13.8m,
+            SahipAdSoyad = "Caner Aydın",
+            SahipTelefon = "05551112233",
+            KlinikOnayliMi = true
         }
     };
 
@@ -56,7 +80,7 @@ public class EvcilHayvanServisi : IEvcilHayvanServisi
 
     public void Ekle(EvcilHayvan yeniHayvan)
     {
-        var yeniId = _hayvanlar.Count > 0 ? _hayvanlar.Max(h => h.Id) + 1 : 1;
+        var yeniId = _hayvanlar.Any() ? _hayvanlar.Max(h => h.Id) + 1 : 1;
         yeniHayvan.Id = yeniId;
         _hayvanlar.Add(yeniHayvan);
     }

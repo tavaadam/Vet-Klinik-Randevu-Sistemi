@@ -10,15 +10,25 @@
     <div class="alert alert-info py-2">@ViewBag.BilgiNotu</div>
 }
 
-<div class="card shadow-sm" style="max-width: 600px;">
+<div class="card shadow-sm" style="max-width: 620px;">
     <div class="card-body">
         <form asp-controller="Hizmet" asp-action="Ekle" method="post">
             <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 mb-3"></div>
 
-            <div class="mb-3">
-                <label asp-for="Ad" class="form-label"></label>
-                <input asp-for="Ad" class="form-control" placeholder="Örn: Kuduz Aşısı Uygulaması" />
-                <span asp-validation-for="Ad" class="text-danger small"></span>
+            <div class="row">
+                <div class="col-md-7 mb-3">
+                    <label asp-for="Ad" class="form-label"></label>
+                    <input asp-for="Ad" class="form-control" placeholder="Örn: Göz ve Kulak Muayenesi" />
+                    <span asp-validation-for="Ad" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-5 mb-3">
+                    <label asp-for="Kategori" class="form-label"></label>
+                    <select asp-for="Kategori" asp-items="ViewBag.KategoriListesi" class="form-select">
+                        <option value="">-- Kategori Seçiniz --</option>
+                    </select>
+                    <span asp-validation-for="Kategori" class="text-danger small"></span>
+                </div>
             </div>
 
             <div class="mb-3">

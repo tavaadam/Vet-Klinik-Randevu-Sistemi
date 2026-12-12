@@ -2,7 +2,14 @@
 @{
     ViewData["Title"] = "Evcil Hayvan Kayıtları";
     var arananKelime = ViewData["ArananKelime"] as string;
+    var seciliSirala = ViewData["SeciliSirala"] as string ?? "ad";
     var sonEklenen = TempData.Peek("SonEklenenHayvan") as string;
+    var siralamaListesi = new SelectList(new[]
+    {
+        new { Deger = "ad", Metin = "Hasta Adına Göre (A-Z)" },
+        new { Deger = "kilo-azalan", Metin = "Kiloya Göre (Azalan)" },
+        new { Deger = "dogum-yeni", Metin = "Yaşa Göre (Genç -> Yaşlı)" }
+    }, "Deger", "Metin", seciliSirala);
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -26,11 +33,14 @@
             <option value="">Tüm Türler</option>
         </select>
     </div>
-    <div class="col-sm-5 col-md-5">
+    <div class="col-sm-4 col-md-4">
         <input type="text" name="kelime" value="@arananKelime" class="form-control" placeholder="Hayvan adı veya sahip adı ara..." />
     </div>
-    <div class="col-auto">
-        <button type="submit" class="btn btn-primary">Filtrele</button>
+    <div class="col-sm-4 col-md-3">
+        <select name="sirala" asp-items="siralamaListesi" class="form-select"></select>
+    </div>
+    <div class="col-md-2 d-flex gap-1">
+        <button type="submit" class="btn btn-primary flex-grow-1">Uygula</button>
         <a asp-controller="EvcilHayvan" asp-action="Index" class="btn btn-outline-secondary">Sıfırla</a>
     </div>
 </form>

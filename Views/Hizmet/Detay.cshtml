@@ -1,15 +1,21 @@
 @model Hizmet
 @{
     ViewData["Title"] = Model.Ad;
+    var benzerler = ViewData["BenzerHizmetler"] as List<Hizmet>;
 }
 
-<div class="card shadow-sm mt-3" style="max-width: 650px;">
-    <div class="card-header bg-white">
+<div class="card shadow-sm mt-3" style="max-width: 680px;">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
         <h3 class="mb-0">@Model.Ad</h3>
+        <span class="badge bg-info text-dark">@Model.Kategori</span>
     </div>
     <div class="card-body">
         <p class="lead fs-6">@Model.Aciklama</p>
         <ul class="list-group list-group-flush mb-3">
+            <li class="list-group-item d-flex justify-content-between">
+                <span>Hizmet Kategorisi:</span>
+                <strong>@Model.Kategori</strong>
+            </li>
             <li class="list-group-item d-flex justify-content-between">
                 <span>Tahmini İşlem Süresi:</span>
                 <strong>@Model.SureDakika dakika</strong>
@@ -27,10 +33,26 @@
             <form asp-controller="Sepet" asp-action="Ekle" asp-route-id="@Model.Id" method="post">
                 <button type="submit" class="btn btn-primary">+ Hizmet Planıma Ekle</button>
             </form>
+            <a asp-controller="Hizmet" asp-action="Index" asp-route-kategori="@Model.Kategori" class="btn btn-outline-primary">
+                Bu Kategorideki Tüm Hizmetler
+            </a>
             <a asp-controller="Hizmet" asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
         </div>
     </div>
 </div>
+
+@if (benzerler != null && benzerler.Count > 0)
+{
+    <div class="mt-4">
+        <h4 class="mb-3">Aynı Kategoriden Benzer Hizmetler</h4>
+        <div class="row">
+            @foreach (var b in benzerler)
+            {
+                <partial name="_HizmetKart" model="b" />
+            }
+        </div>
+    </div>
+}
 
 @section Scripts {
     <script>

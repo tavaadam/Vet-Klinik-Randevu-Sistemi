@@ -1,0 +1,154 @@
+@model KlinikIstatistikViewModel
+@{
+    ViewData["Title"] = "Klinik İstatistikleri (LINQ)";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-0">Klinik İstatistikleri ve Özet Raporu</h2>
+        <small class="text-muted">LINQ toplama (Aggregate) ve gruplama (GroupBy / Distinct) sorguları ile üretilmiştir.</small>
+    </div>
+    <a asp-controller="Hizmet" asp-action="Index" class="btn btn-outline-secondary">Hizmet Listesine Dön</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <small class="text-muted d-block">Toplam Hizmet (Count)</small>
+                <h4 class="mb-1">@Model.ToplamHizmetSayisi</h4>
+                <small class="text-secondary">1.000 TL ve altı: @Model.EkonomikHizmetSayisi adet</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <small class="text-muted d-block">Ortalama Ücret (Average)</small>
+                <h4 class="mb-1"><ucret tutar="@Model.OrtalamaHizmetUcreti" /></h4>
+                <small class="text-secondary">Liste Toplamı (Sum): <ucret tutar="@Model.ToplamListeUcreti" /></small>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <small class="text-muted d-block">Ücret Aralığı (Min - Max)</small>
+                <h5 class="mb-1"><ucret tutar="@Model.EnDusukUcret" /> - <ucret tutar="@Model.EnYuksekUcret" /></h5>
+                <small class="text-secondary">3.000 TL+ İşlem (Any): @(Model.YuksekUcretliIslemVarMi ? "Var" : "Yok")</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <small class="text-muted d-block">Yaklaşan Aşılar (30 Gün)</small>
+                <h4 class="mb-1">@Model.YaklasanAsiSayisi</h4>
+                <small class="text-secondary">Tüm Hizmetler Aktif (All): @(Model.TumHizmetlerAktifMi ? "Evet" : "Hayır")</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Hizmet Kategorilerine Göre Dağılım (GroupBy - Method Syntax)</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Kategori</th>
+                                <th class="text-center">Hizmet Sayısı</th>
+                                <th>Ortalama Süre</th>
+                                <th>Ortalama Ücret</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var kat in Model.KategoriOzetleri)
+                            {
+                                <tr>
+                                    <td>
+                                        <a asp-controller="Hizmet" asp-action="Index" asp-route-kategori="@kat.KategoriAdi" class="fw-semibold">
+                                            @kat.KategoriAdi
+                                        </a>
+                                    </td>
+                                    <td class="text-center"><span class="badge bg-primary">@kat.HizmetAdedi</span></td>
+                                    <td>@kat.OrtalamaSureDakika.ToString("0") dk</td>
+                                    <td><ucret tutar="@kat.OrtalamaUcret" /></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Hasta Türlerine Göre Özet (GroupBy - Query Syntax)</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Tür</th>
+                                <th class="text-center">Hasta Sayısı</th>
+                                <th>Ortalama Kilo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var tur in Model.HayvanTurOzetleri)
+                            {
+                                <tr>
+                                    <td>
+                                        <a asp-controller="EvcilHayvan" asp-action="Index" asp-route-tur="@tur.TurAdi" class="fw-semibold">
+                                            @tur.TurAdi
+                                        </a>
+                                    </td>
+                                    <td class="text-center"><span class="badge bg-secondary">@tur.HastaSayisi</span></td>
+                                    <td>@tur.OrtalamaKilo.ToString("0.0") kg</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-1">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h6 class="mb-0">Tekrarsız Hekim Uzmanlık Alanları (Select + Distinct)</h6>
+            </div>
+            <div class="card-body">
+                @foreach (var u in Model.UzmanlikAlanlari)
+                {
+                    <span class="badge bg-light text-dark border me-1 mb-1 p-2">@u</span>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h6 class="mb-0">Tekrarsız Hayvan Sahipleri (@Model.KayitliHayvanSahipleri.Count Kişi - Distinct)</h6>
+            </div>
+            <div class="card-body">
+                @foreach (var sahip in Model.KayitliHayvanSahipleri)
+                {
+                    <span class="badge bg-light text-dark border me-1 mb-1 p-2">@sahip</span>
+                }
+            </div>
+        </div>
+    </div>
+</div>

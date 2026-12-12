@@ -11,7 +11,7 @@ Web Programlama dersi dönem projesi kapsamında ASP.NET Core MVC (.NET 10 LTS) 
 ## Kullanılan Teknolojiler
 
 * ASP.NET Core MVC (.NET 10.0 LTS)
-* C#
+* C# \& LINQ
 * Entity Framework Core \& SQLite
 * Bootstrap 5, HTML5, CSS3, JavaScript, jQuery
 
@@ -66,4 +66,12 @@ Web Programlama dersi dönem projesi kapsamında ASP.NET Core MVC (.NET 10 LTS) 
 * Session üzerinde karmaşık nesne listesi saklayabilmek için `SessionUzantilari` (`NesneYaz<T>` ve `NesneOku<T>`) JSON serileştirme metotları yazıldı.
 * Randevu öncesi seçilen işlemleri tutan **Hizmet Planlama Sepeti** (`SepetSatiri`, `SepetController`) ve üst menüde anlık adet gösteren `SepetRozetiViewComponent` (`<vc:sepet-rozeti />`) geliştirildi.
 * Yetki bilgisinin istemci tarafında (Cookie) tutulmasının oluşturacağı güvenlik açığını önlemek amacıyla geçici aktif rol bilgisi (`Uye` / `Veteriner`) sunucu tarafında `Session` üzerinde tutuldu (`OturumController`) ve hasta kayıt onaylama işleminde sunucu kontrolü yapıldı.
+
+### Hafta 8
+
+* Klinik hizmetlerine `Kategori` alanı eklendi ve gruplama/sayfalama senaryolarını test edebilmek için örnek veri kümesi 11 hizmete çıkarıldı.
+* Hizmet listeleme ekranına (`HizmetController.Index` ve `HizmetListeViewModel`) adım adım ertelenmiş çalıştırma (`IEnumerable<Hizmet>`) ile kategori/kelime süzme (`Where`), çok ölçütlü sıralama (`OrderBy`, `OrderByDescending`, `ThenBy`) ve güvenli sayfalama (`Count`, `Math.Clamp`, `Skip`, `Take`, `ToList`) eklendi.
+* Hizmet detay sayfasının altına aynı kategorideki en uygun fiyatlı ilk 3 alternatif hizmeti getiren (`Where` + `OrderBy` + `Take(3)` + `ToList()`) benzer hizmetler bölümü eklendi.
+* Toplama ve gruplama operatörlerini (`Count`, `Sum`, `Average`, `Min`, `Max`, `Any`, `All`, `GroupBy`, `Distinct`) hem **method syntax** hem **query syntax** ile kullanan Klinik İstatistikleri ekranı (`/Hizmet/Istatistik`) oluşturuldu.
+* Türkçe karakter (`İ`/`i`, `I`/`ı`) aramalarında doğru sonuç almak için metin filtreleri `StringComparison.CurrentCultureIgnoreCase` olarak güncellendi.
 

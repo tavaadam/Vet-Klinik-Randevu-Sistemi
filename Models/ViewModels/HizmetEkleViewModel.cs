@@ -11,6 +11,10 @@ public class HizmetEkleViewModel : IValidatableObject
     [Display(Name = "Hizmet Adı")]
     public string? Ad { get; set; }
 
+    [Required(ErrorMessage = "Lütfen bir hizmet kategorisi seçiniz.")]
+    [Display(Name = "Hizmet Kategorisi")]
+    public string? Kategori { get; set; } = "Muayene ve Teşhis";
+
     [StringLength(300, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
     [DataType(DataType.MultilineText)]
     [Display(Name = "Hizmet Açıklaması")]
