@@ -1,0 +1,25 @@
+@model Veteriner
+@{
+    ViewData["Title"] = "Veteriner Hekim Silme Onayı";
+}
+
+<div class="card border-danger shadow-sm mt-3" style="max-width: 580px;">
+    <div class="card-header bg-danger text-white">
+        <h4 class="mb-0">Veteriner Hekim Kaydını Sil</h4>
+    </div>
+    <div class="card-body">
+        <p class="mb-3">
+            Aşağıdaki veteriner hekim kaydını veritabanından silmek istediğinize emin misiniz?
+        </p>
+        <ul class="list-group mb-3">
+            <li class="list-group-item"><strong>Ad Soyad:</strong> @Model.AdSoyad</li>
+            <li class="list-group-item"><strong>Uzmanlık:</strong> @Model.Uzmanlik</li>
+            <li class="list-group-item"><strong>E-posta:</strong> @Model.Eposta</li>
+        </ul>
+
+        <form asp-controller="Veteriner" asp-action="Sil" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Evet, Sil</button>
+            <a asp-controller="Veteriner" asp-action="Detay" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>

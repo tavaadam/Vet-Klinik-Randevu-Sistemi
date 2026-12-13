@@ -87,6 +87,12 @@ else
                             <a asp-controller="EvcilHayvan" asp-action="Detay" asp-route-id="@h.Id" class="btn btn-sm btn-outline-primary me-1">
                                 Detay
                             </a>
+                            <a asp-controller="EvcilHayvan" asp-action="Duzenle" asp-route-id="@h.Id" class="btn btn-sm btn-outline-warning me-1">
+                                Düzenle
+                            </a>
+                            <a asp-controller="EvcilHayvan" asp-action="Sil" asp-route-id="@h.Id" class="btn btn-sm btn-outline-danger me-1">
+                                Sil
+                            </a>
                             <a asp-controller="AsiKaydi" asp-action="Index" asp-route-hayvanId="@h.Id" class="btn btn-sm btn-outline-secondary">
                                 Aşılar
                             </a>

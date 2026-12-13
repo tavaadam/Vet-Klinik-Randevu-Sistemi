@@ -1,17 +1,22 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Localization;
+using Microsoft.EntityFrameworkCore;
+using VetKlinikRandevuSistemi.Data;
 using VetKlinikRandevuSistemi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Servis kayitlari
+// Servis ve DbContext kayitlari (Scoped)
 builder.Services.AddControllersWithViews();
+builder.Services.AddDbContext<VetKlinikContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("VetKlinik")));
+
 builder.Services.AddScoped<IHizmetServisi, HizmetServisi>();
 builder.Services.AddScoped<IVeterinerServisi, VeterinerServisi>();
 builder.Services.AddScoped<IEvcilHayvanServisi, EvcilHayvanServisi>();
 builder.Services.AddScoped<IAsiKaydiServisi, AsiKaydiServisi>();
 
-// Hafta 7: Session servis kaydi (bellek ici dagitik onbellek ile)
+// Session servis kaydi
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
@@ -22,6 +27,13 @@ builder.Services.AddSession(options =>
 });
 
 var app = builder.Build();
+
+// Ilk calistirmada veritabani yoksa bekleyen migration'lari uygula
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<VetKlinikContext>();
+    db.Database.Migrate();
+}
 
 // HTTP istek hatti (Middleware Pipeline)
 if (!app.Environment.IsDevelopment())
@@ -53,7 +65,6 @@ app.UseRouting();
 
 app.UseAuthorization();
 
-// Hafta 7: Session middleware'i (action ve view component'lerden once calismalidir)
 app.UseSession();
 
 app.MapStaticAssets();

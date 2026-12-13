@@ -1,57 +1,63 @@
+using VetKlinikRandevuSistemi.Data;
 using VetKlinikRandevuSistemi.Models;
+using VetKlinikRandevuSistemi.Models.ViewModels;
 
 namespace VetKlinikRandevuSistemi.Services;
 
 public class VeterinerServisi : IVeterinerServisi
 {
-    private static readonly List<Veteriner> _veterinerler = new()
+    private readonly VetKlinikContext _db;
+
+    public VeterinerServisi(VetKlinikContext db)
     {
-        new Veteriner
-        {
-            Id = 1,
-            AdSoyad = "Dr. Ahmet Yılmaz",
-            Uzmanlik = "Cerrahi ve Küçük Hayvan",
-            Eposta = "ahmet.yilmaz@pativeteriner.com",
-            CalismaSaatleri = "09:00 - 17:00",
-            DeneyimYili = 9,
-            BugunMusaitMi = true
-        },
-        new Veteriner
-        {
-            Id = 2,
-            AdSoyad = "Dr. Zeynep Kaya",
-            Uzmanlik = "Dahiliye ve Aşılama",
-            Eposta = "zeynep.kaya@pativeteriner.com",
-            CalismaSaatleri = "09:30 - 18:00",
-            DeneyimYili = 6,
-            BugunMusaitMi = true
-        },
-        new Veteriner
-        {
-            Id = 3,
-            AdSoyad = "Dr. Murat Demir",
-            Uzmanlik = "Dermatoloji ve Egzotik Hayvan",
-            Eposta = "murat.demir@pativeteriner.com",
-            CalismaSaatleri = "10:00 - 18:30",
-            DeneyimYili = 5,
-            BugunMusaitMi = false
-        }
-    };
+        _db = db;
+    }
 
     public List<Veteriner> HepsiniGetir()
     {
-        return _veterinerler;
+        return _db.Veterinerler.ToList();
     }
 
     public Veteriner? IdIleGetir(int id)
     {
-        return _veterinerler.FirstOrDefault(v => v.Id == id);
+        return _db.Veterinerler.Find(id);
     }
 
     public void Ekle(Veteriner yeniVeteriner)
     {
-        var yeniId = _veterinerler.Count > 0 ? _veterinerler.Max(v => v.Id) + 1 : 1;
-        yeniVeteriner.Id = yeniId;
-        _veterinerler.Add(yeniVeteriner);
+        _db.Veterinerler.Add(yeniVeteriner);
+        _db.SaveChanges();
+    }
+
+    public bool Guncelle(int id, VeterinerEkleViewModel girdi)
+    {
+        var hekim = _db.Veterinerler.Find(id);
+        if (hekim == null)
+        {
+            return false;
+        }
+
+        hekim.AdSoyad = girdi.AdSoyad!.Trim();
+        hekim.Uzmanlik = girdi.Uzmanlik!.Trim();
+        hekim.Eposta = girdi.Eposta!.Trim();
+        hekim.CalismaSaatleri = girdi.CalismaSaatleri!.Trim();
+        hekim.DeneyimYili = girdi.DeneyimYili!.Value;
+        hekim.BugunMusaitMi = girdi.BugunMusaitMi;
+
+        _db.SaveChanges();
+        return true;
+    }
+
+    public bool Sil(int id)
+    {
+        var hekim = _db.Veterinerler.Find(id);
+        if (hekim == null)
+        {
+            return false;
+        }
+
+        _db.Veterinerler.Remove(hekim);
+        _db.SaveChanges();
+        return true;
     }
 }

@@ -33,7 +33,6 @@ public class HizmetController : Controller
         [FromQuery] string? sirala,
         [FromQuery] int sayfa = 1)
     {
-        // Cookie istemciden geldigi icin int.TryParse ile guvenli okunur
         if (int.TryParse(Request.Cookies[SonHizmetCerezAdi], out var sonHizmetId))
         {
             ViewData["SonIncelenenHizmet"] = _hizmetServisi.IdIleGetir(sonHizmetId);
@@ -41,10 +40,9 @@ public class HizmetController : Controller
 
         ViewBag.KategoriListesi = new SelectList(_hizmetServisi.KategorileriGetir(), kategori);
 
-        // Hafta 9: LINQ sorgusu IEnumerable uzerinde adim adim kurulur (ertelenmis calistirma / deferred execution)
+        // Veritabanindan liste cekildikten sonra LINQ suzme, siralama ve sayfalama adimlari uygulanir
         IEnumerable<Hizmet> sorgu = _hizmetServisi.HepsiniGetir();
 
-        // 1) Suzme (Where)
         if (!string.IsNullOrWhiteSpace(kategori))
         {
             sorgu = sorgu.Where(h => string.Equals(h.Kategori, kategori, StringComparison.CurrentCultureIgnoreCase));
@@ -58,7 +56,6 @@ public class HizmetController : Controller
                 h.Aciklama.Contains(aranan, StringComparison.CurrentCultureIgnoreCase));
         }
 
-        // 2) Siralama (OrderBy / OrderByDescending + ikincil olcut ThenBy)
         var seciliSiralama = string.IsNullOrWhiteSpace(sirala) ? "ad" : sirala;
         sorgu = seciliSiralama switch
         {
@@ -68,7 +65,6 @@ public class HizmetController : Controller
             _ => sorgu.OrderBy(h => h.Ad)
         };
 
-        // 3) Sayfalama (Once Count, sonra Math.Clamp ve Skip / Take, en son ToList ile calistir)
         const int sayfaBoyu = 4;
         var toplamKayit = sorgu.Count();
         var toplamSayfa = Math.Max(1, (int)Math.Ceiling(toplamKayit / (double)sayfaBoyu));
@@ -106,6 +102,10 @@ public class HizmetController : Controller
             return NotFound();
         }
 
+        // [NotMapped] ozelligi doldurulur (veritabanina yazilmaz)
+        var sepet = HttpContext.Session.NesneOku<List<SepetSatiri>>("HizmetSepeti") ?? new List<SepetSatiri>();
+        hizmet.PlanlamadaSeciliMi = sepet.Any(s => s.HizmetId == hizmet.Id);
+
         Response.Cookies.Append(SonHizmetCerezAdi, hizmet.Id.ToString(), new CookieOptions
         {
             Expires = DateTimeOffset.Now.AddDays(30),
@@ -114,7 +114,6 @@ public class HizmetController : Controller
             SameSite = SameSiteMode.Lax
         });
 
-        // Hafta 9 (Ilk uc): Ayni kategoriden kendisi haric en uygun ucretli 3 benzer hizmet (ToList zorunlu)
         ViewData["BenzerHizmetler"] = _hizmetServisi.HepsiniGetir()
             .Where(h => h.Kategori == hizmet.Kategori && h.Id != hizmet.Id)
             .OrderBy(h => h.Ucret)
@@ -138,7 +137,6 @@ public class HizmetController : Controller
             ToplamHizmetSayisi = hizmetler.Count(),
             EkonomikHizmetSayisi = hizmetler.Count(h => h.Ucret <= 1000),
             ToplamListeUcreti = hizmetler.Sum(h => h.Ucret),
-            // Bos listede Average, Min, Max istisna firlatacagi icin once Any() ile kontrol edilir
             OrtalamaHizmetUcreti = hizmetler.Any() ? hizmetler.Average(h => h.Ucret) : 0,
             EnDusukUcret = hizmetler.Any() ? hizmetler.Min(h => h.Ucret) : 0,
             EnYuksekUcret = hizmetler.Any() ? hizmetler.Max(h => h.Ucret) : 0,
@@ -146,7 +144,6 @@ public class HizmetController : Controller
             TumHizmetlerAktifMi = hizmetler.All(h => h.AktifMi),
             YaklasanAsiSayisi = asilar.Count(a => a.SonrakiDozTarihi <= DateTime.Today.AddDays(30)),
 
-            // Method Syntax ile GroupBy + Select + Aggregate
             KategoriOzetleri = hizmetler
                 .GroupBy(h => h.Kategori)
                 .Select(g => new KategoriOzetViewModel
@@ -160,7 +157,6 @@ public class HizmetController : Controller
                 .ThenBy(o => o.KategoriAdi)
                 .ToList(),
 
-            // Query Syntax ile GroupBy ornegi (hayvan turlerine gore hasta sayisi ve ortalama kilo)
             HayvanTurOzetleri = (from h in hayvanlar
                                  group h by h.Tur into g
                                  orderby g.Count() descending
@@ -171,7 +167,6 @@ public class HizmetController : Controller
                                      OrtalamaKilo = g.Average(x => x.Kilo)
                                  }).ToList(),
 
-            // Select + Distinct + OrderBy ile tekrarsiz listeler
             UzmanlikAlanlari = hekimler
                 .Select(v => v.Uzmanlik)
                 .Distinct()
@@ -206,7 +201,6 @@ public class HizmetController : Controller
             return View(_hizmetServisi.HepsiniGetir());
         }
 
-        // Turkce buyuk/kucuk harf uyumu (İ/i ve I/ı) icin CurrentCultureIgnoreCase
         var sonuclar = _hizmetServisi.HepsiniGetir()
             .Where(h => h.Ad.Contains(kelime.Trim(), StringComparison.CurrentCultureIgnoreCase) ||
                         h.Aciklama.Contains(kelime.Trim(), StringComparison.CurrentCultureIgnoreCase))
@@ -219,7 +213,7 @@ public class HizmetController : Controller
     [HttpGet]
     public IActionResult Ekle()
     {
-        ViewBag.BilgiNotu = "Yeni tanımlanan klinik hizmetleri varsayılan olarak aktif durumda kaydedilir.";
+        ViewBag.BilgiNotu = "Yeni tanımlanan klinik hizmetleri varsayılan olarak aktif durumda veritabanına kaydedilir.";
         ViewBag.KategoriListesi = new SelectList(_hizmetServisi.KategorileriGetir());
         return View(new HizmetEkleViewModel());
     }
@@ -236,7 +230,7 @@ public class HizmetController : Controller
 
         if (!ModelState.IsValid)
         {
-            ViewBag.BilgiNotu = "Yeni tanımlanan klinik hizmetleri varsayılan olarak aktif durumda kaydedilir.";
+            ViewBag.BilgiNotu = "Yeni tanımlanan klinik hizmetleri varsayılan olarak aktif durumda veritabanına kaydedilir.";
             ViewBag.KategoriListesi = new SelectList(_hizmetServisi.KategorileriGetir(), girdi.Kategori);
             return View(girdi);
         }
@@ -255,7 +249,106 @@ public class HizmetController : Controller
 
         _hizmetServisi.Ekle(yeniHizmet);
 
-        TempData["BasariMesaji"] = $"'{yeniHizmet.Ad}' hizmeti başarıyla eklendi.";
+        TempData["BasariMesaji"] = $"'{yeniHizmet.Ad}' hizmeti veritabanına eklendi.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpGet]
+    public IActionResult Duzenle(int? id)
+    {
+        if (id == null || id <= 0)
+        {
+            return NotFound();
+        }
+
+        var hizmet = _hizmetServisi.IdIleGetir(id.Value);
+        if (hizmet == null)
+        {
+            return NotFound();
+        }
+
+        var vm = new HizmetEkleViewModel
+        {
+            Ad = hizmet.Ad,
+            Kategori = hizmet.Kategori,
+            Aciklama = hizmet.Aciklama,
+            SureDakika = hizmet.SureDakika,
+            Ucret = hizmet.Ucret
+        };
+
+        ViewData["HizmetId"] = hizmet.Id;
+        ViewBag.KategoriListesi = new SelectList(_hizmetServisi.KategorileriGetir(), hizmet.Kategori);
+        return View(vm);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Duzenle(int id, HizmetEkleViewModel girdi)
+    {
+        if (_hizmetServisi.IdIleGetir(id) == null)
+        {
+            return NotFound();
+        }
+
+        if (!string.IsNullOrWhiteSpace(girdi.Ad) &&
+            _hizmetServisi.HepsiniGetir().Any(h =>
+                h.Id != id &&
+                string.Equals(h.Ad, girdi.Ad.Trim(), StringComparison.CurrentCultureIgnoreCase)))
+        {
+            ModelState.AddModelError(nameof(HizmetEkleViewModel.Ad), "Bu isimde başka bir klinik hizmeti zaten kayıtlıdır.");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            ViewData["HizmetId"] = id;
+            ViewBag.KategoriListesi = new SelectList(_hizmetServisi.KategorileriGetir(), girdi.Kategori);
+            return View(girdi);
+        }
+
+        _hizmetServisi.Guncelle(id, girdi);
+
+        TempData["BasariMesaji"] = $"'{girdi.Ad!.Trim()}' hizmeti güncellendi.";
+        return RedirectToAction(nameof(Detay), new { id });
+    }
+
+    [HttpGet]
+    public IActionResult Sil(int? id)
+    {
+        if (id == null || id <= 0)
+        {
+            return NotFound();
+        }
+
+        var hizmet = _hizmetServisi.IdIleGetir(id.Value);
+        if (hizmet == null)
+        {
+            return NotFound();
+        }
+
+        return View(hizmet);
+    }
+
+    [HttpPost, ActionName("Sil")]
+    [ValidateAntiForgeryToken]
+    public IActionResult SilOnay(int id)
+    {
+        var hizmet = _hizmetServisi.IdIleGetir(id);
+        if (hizmet == null)
+        {
+            return NotFound();
+        }
+
+        var silinenAd = hizmet.Ad;
+        _hizmetServisi.Sil(id);
+
+        // Sepette silinen hizmet varsa oturum sepetinden de cikar
+        var sepet = HttpContext.Session.NesneOku<List<SepetSatiri>>("HizmetSepeti");
+        if (sepet != null && sepet.RemoveAll(s => s.HizmetId == id) > 0)
+        {
+            HttpContext.Session.NesneYaz("HizmetSepeti", sepet);
+        }
+
+        TempData["BasariMesaji"] = $"'{silinenAd}' hizmeti veritabanından silindi.";
         return RedirectToAction(nameof(Index));
     }
 }

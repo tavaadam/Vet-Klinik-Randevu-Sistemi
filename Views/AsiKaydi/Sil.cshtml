@@ -1,0 +1,25 @@
+@model AsiKaydi
+@{
+    ViewData["Title"] = "Aşı Kaydı Silme Onayı";
+}
+
+<div class="card border-danger shadow-sm mt-3" style="max-width: 580px;">
+    <div class="card-header bg-danger text-white">
+        <h4 class="mb-0">Aşı Kaydını Sil</h4>
+    </div>
+    <div class="card-body">
+        <p class="mb-3">
+            Aşağıdaki aşı kaydını veritabanından kalıcı olarak silmek istediğinize emin misiniz?
+        </p>
+        <ul class="list-group mb-3">
+            <li class="list-group-item"><strong>Evcil Hayvan:</strong> @Model.EvcilHayvanAdi</li>
+            <li class="list-group-item"><strong>Aşı Adı:</strong> @Model.AsiAdi</li>
+            <li class="list-group-item"><strong>Yapıldığı / Sonraki Doz:</strong> @Model.YapildigiTarih.ToString("dd.MM.yyyy") / @Model.SonrakiDozTarihi.ToString("dd.MM.yyyy")</li>
+        </ul>
+
+        <form asp-controller="AsiKaydi" asp-action="Sil" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Evet, Sil</button>
+            <a asp-controller="AsiKaydi" asp-action="Index" asp-route-hayvanId="@Model.EvcilHayvanId" class="btn btn-outline-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>

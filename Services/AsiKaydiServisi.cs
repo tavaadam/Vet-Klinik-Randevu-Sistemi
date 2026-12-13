@@ -1,62 +1,75 @@
+using VetKlinikRandevuSistemi.Data;
 using VetKlinikRandevuSistemi.Models;
+using VetKlinikRandevuSistemi.Models.ViewModels;
 
 namespace VetKlinikRandevuSistemi.Services;
 
 public class AsiKaydiServisi : IAsiKaydiServisi
 {
-    private static readonly List<AsiKaydi> _asilar = new()
+    private readonly VetKlinikContext _db;
+
+    public AsiKaydiServisi(VetKlinikContext db)
     {
-        new AsiKaydi
-        {
-            Id = 1,
-            EvcilHayvanId = 1,
-            EvcilHayvanAdi = "Pamuk",
-            AsiAdi = "Kedi Karma Aşısı (1. Doz)",
-            YapildigiTarih = DateTime.Today.AddMonths(-6),
-            SonrakiDozTarihi = DateTime.Today.AddMonths(6),
-            Notlar = "Herhangi bir yan etki gözlenmedi."
-        },
-        new AsiKaydi
-        {
-            Id = 2,
-            EvcilHayvanId = 1,
-            EvcilHayvanAdi = "Pamuk",
-            AsiAdi = "Kuduz Aşısı",
-            YapildigiTarih = DateTime.Today.AddMonths(-11),
-            SonrakiDozTarihi = DateTime.Today.AddMonths(1),
-            Notlar = "Yıllık tekrar dozu yaklaşıyor."
-        },
-        new AsiKaydi
-        {
-            Id = 3,
-            EvcilHayvanId = 2,
-            EvcilHayvanAdi = "Karabaş",
-            AsiAdi = "Köpek Karma Aşısı",
-            YapildigiTarih = DateTime.Today.AddMonths(-4),
-            SonrakiDozTarihi = DateTime.Today.AddMonths(8),
-            Notlar = "Genel kontrol ile birlikte uygulandı."
-        }
-    };
+        _db = db;
+    }
 
     public List<AsiKaydi> HepsiniGetir()
     {
-        return _asilar
+        return _db.AsiKayitlari
+            .ToList()
             .OrderBy(a => a.SonrakiDozTarihi)
             .ToList();
     }
 
     public List<AsiKaydi> HayvanaGoreGetir(int evcilHayvanId)
     {
-        return _asilar
+        return _db.AsiKayitlari
+            .ToList()
             .Where(a => a.EvcilHayvanId == evcilHayvanId)
             .OrderBy(a => a.SonrakiDozTarihi)
             .ToList();
     }
 
+    public AsiKaydi? IdIleGetir(int id)
+    {
+        return _db.AsiKayitlari.Find(id);
+    }
+
     public void Ekle(AsiKaydi yeniAsi)
     {
-        var yeniId = _asilar.Count > 0 ? _asilar.Max(a => a.Id) + 1 : 1;
-        yeniAsi.Id = yeniId;
-        _asilar.Add(yeniAsi);
+        _db.AsiKayitlari.Add(yeniAsi);
+        _db.SaveChanges();
+    }
+
+    public bool Guncelle(int id, AsiKaydiEkleViewModel girdi, EvcilHayvan hayvan)
+    {
+        var kayit = _db.AsiKayitlari.Find(id);
+        if (kayit == null)
+        {
+            return false;
+        }
+
+        kayit.EvcilHayvanId = hayvan.Id;
+        kayit.EvcilHayvanAdi = hayvan.Ad;
+        kayit.AsiAdi = girdi.AsiAdi!.Trim();
+        kayit.YapildigiTarih = girdi.YapildigiTarih!.Value;
+        kayit.SonrakiDozTarihi = girdi.SonrakiDozTarihi!.Value;
+        kayit.Notlar = string.IsNullOrWhiteSpace(girdi.Notlar) ? null : girdi.Notlar.Trim();
+
+        _db.SaveChanges();
+        return true;
+    }
+
+    public bool Sil(int id)
+    {
+        var kayit = _db.AsiKayitlari.Find(id);
+        if (kayit == null)
+        {
+            return false;
+        }
+
+        _db.AsiKayitlari.Remove(kayit);
+        _db.SaveChanges();
+        return true;
     }
 }

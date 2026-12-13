@@ -12,7 +12,7 @@ Web Programlama dersi dönem projesi kapsamında ASP.NET Core MVC (.NET 10 LTS) 
 
 * ASP.NET Core MVC (.NET 10.0 LTS)
 * C# \& LINQ
-* Entity Framework Core \& SQLite
+* Entity Framework Core 10 (Code First, Migration) \& SQLite
 * Bootstrap 5, HTML5, CSS3, JavaScript, jQuery
 
 ## Haftalık İlerleme
@@ -74,4 +74,11 @@ Web Programlama dersi dönem projesi kapsamında ASP.NET Core MVC (.NET 10 LTS) 
 * Hizmet detay sayfasının altına aynı kategorideki en uygun fiyatlı ilk 3 alternatif hizmeti getiren (`Where` + `OrderBy` + `Take(3)` + `ToList()`) benzer hizmetler bölümü eklendi.
 * Toplama ve gruplama operatörlerini (`Count`, `Sum`, `Average`, `Min`, `Max`, `Any`, `All`, `GroupBy`, `Distinct`) hem **method syntax** hem **query syntax** ile kullanan Klinik İstatistikleri ekranı (`/Hizmet/Istatistik`) oluşturuldu.
 * Türkçe karakter (`İ`/`i`, `I`/`ı`) aramalarında doğru sonuç almak için metin filtreleri `StringComparison.CurrentCultureIgnoreCase` olarak güncellendi.
+
+### Hafta 9
+
+* Projeye `.NET 10` uyumlu `Microsoft.EntityFrameworkCore.Sqlite`, `Design` ve `Tools` (`10.0.15`) paketleri eklendi; `appsettings.json` içerisine SQLite bağlantı dizesi tanımlandı ve `Program.cs` üzerinde `AddDbContext<VetKlinikContext>` kaydı yapıldı.
+* Entity sınıflarına şema öznitelikleri (`\[Key]`, `\[Required]`, `\[MaxLength]`, `\[NotMapped]`, `\[Index(..., IsUnique = true)]`) eklendi.
+* Bellekteki statik listeler kaldırılarak `Data/VetKlinikContext.cs` içerisine `DbSet` tabloları (`Hizmetler`, `Veterinerler`, `EvcilHayvanlar`, `AsiKayitlari`) ve `OnModelCreating` / `HasData` başlangıç (seed) verileri taşındı; ilk Code First migration (`Ilk`) üretildi.
+* `Hizmet`, `Veteriner`, `EvcilHayvan` ve `AsiKaydi` modüllerinin tamamında `ToList`, `Find`, `Add`, `Remove`, `SaveChanges` ve EF Core **Change Tracking** (`Update()` çağırmadan özellik güncelleme) ile iki adımlı (`GET` onay + `POST` `\[ActionName("Sil")]`) tam **CRUD** işlemleri tamamlandı.
 

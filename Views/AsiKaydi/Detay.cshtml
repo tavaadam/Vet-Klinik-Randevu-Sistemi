@@ -1,0 +1,25 @@
+@model AsiKaydi
+@{
+    ViewData["Title"] = Model.AsiAdi + " - Aşı Detayı";
+}
+
+<div class="card shadow-sm mt-3" style="max-width: 600px;">
+    <div class="card-header bg-white">
+        <h3 class="mb-0">@Model.AsiAdi</h3>
+    </div>
+    <div class="card-body">
+        <p class="mb-2">
+            <strong>Evcil Hayvan:</strong>
+            <a asp-controller="EvcilHayvan" asp-action="Detay" asp-route-id="@Model.EvcilHayvanId">@Model.EvcilHayvanAdi</a>
+        </p>
+        <p class="mb-2"><strong>Yapıldığı Tarih:</strong> @Model.YapildigiTarih.ToString("dd.MM.yyyy")</p>
+        <p class="mb-2"><strong>Bir Sonraki Doz Tarihi:</strong> @Model.SonrakiDozTarihi.ToString("dd.MM.yyyy")</p>
+        <p class="mb-3"><strong>Hekim / Aşı Notu:</strong> @(Model.Notlar ?? "Not girilmemiş")</p>
+
+        <div class="d-flex gap-2">
+            <a asp-controller="AsiKaydi" asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-outline-warning">Düzenle</a>
+            <a asp-controller="AsiKaydi" asp-action="Sil" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a>
+            <a asp-controller="AsiKaydi" asp-action="Index" asp-route-hayvanId="@Model.EvcilHayvanId" class="btn btn-outline-secondary">Aşı Listesine Dön</a>
+        </div>
+    </div>
+</div>

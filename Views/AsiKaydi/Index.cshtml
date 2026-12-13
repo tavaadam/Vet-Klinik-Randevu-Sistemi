@@ -45,6 +45,7 @@ else
                     <th>Yapıldığı Tarih</th>
                     <th>Sonraki Doz Tarihi</th>
                     <th>Notlar</th>
+                    <th>İşlemler</th>
                 </tr>
             </thead>
             <tbody>
@@ -67,6 +68,17 @@ else
                             }
                         </td>
                         <td class="text-muted">@(asi.Notlar ?? "-")</td>
+                        <td>
+                            <a asp-controller="AsiKaydi" asp-action="Detay" asp-route-id="@asi.Id" class="btn btn-sm btn-outline-primary me-1">
+                                Detay
+                            </a>
+                            <a asp-controller="AsiKaydi" asp-action="Duzenle" asp-route-id="@asi.Id" class="btn btn-sm btn-outline-warning me-1">
+                                Düzenle
+                            </a>
+                            <a asp-controller="AsiKaydi" asp-action="Sil" asp-route-id="@asi.Id" class="btn btn-sm btn-outline-danger">
+                                Sil
+                            </a>
+                        </td>
                     </tr>
                 }
             </tbody>

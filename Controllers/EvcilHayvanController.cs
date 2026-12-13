@@ -42,7 +42,6 @@ public class EvcilHayvanController : Controller
             _ => sorgu.OrderBy(h => h.Ad)
         };
 
-        // Sorguyu tek seferde calistirip listeye aliyoruz (Count ve View ayni listeyi kullanir)
         var liste = sorgu.ToList();
 
         ViewBag.TurListesi = new SelectList(Turler, tur);
@@ -135,9 +134,108 @@ public class EvcilHayvanController : Controller
 
         _evcilHayvanServisi.Ekle(yeniHayvan);
 
-        TempData["BasariMesaji"] = $"'{yeniHayvan.Ad}' isimli evcil hayvan kaydı oluşturuldu (Klinik onayı bekliyor).";
+        TempData["BasariMesaji"] = $"'{yeniHayvan.Ad}' isimli evcil hayvan kaydı veritabanına eklendi.";
         TempData["SonEklenenHayvan"] = yeniHayvan.Ad;
 
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpGet]
+    public IActionResult Duzenle(int? id)
+    {
+        if (id == null || id <= 0)
+        {
+            return NotFound();
+        }
+
+        var hayvan = _evcilHayvanServisi.IdIleGetir(id.Value);
+        if (hayvan == null)
+        {
+            return NotFound();
+        }
+
+        var vm = new EvcilHayvanEkleViewModel
+        {
+            Ad = hayvan.Ad,
+            Tur = hayvan.Tur,
+            Irk = hayvan.Irk,
+            DogumTarihi = hayvan.DogumTarihi,
+            Kilo = hayvan.Kilo,
+            SahipAdSoyad = hayvan.SahipAdSoyad,
+            SahipTelefon = hayvan.SahipTelefon
+        };
+
+        ViewData["EvcilHayvanId"] = hayvan.Id;
+        ViewBag.TurListesi = new SelectList(Turler, hayvan.Tur);
+        return View(vm);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Duzenle(int id, EvcilHayvanEkleViewModel girdi)
+    {
+        if (_evcilHayvanServisi.IdIleGetir(id) == null)
+        {
+            return NotFound();
+        }
+
+        if (!string.IsNullOrWhiteSpace(girdi.Ad) && !string.IsNullOrWhiteSpace(girdi.SahipAdSoyad))
+        {
+            var mukerrerKayit = _evcilHayvanServisi.HepsiniGetir().Any(h =>
+                h.Id != id &&
+                string.Equals(h.Ad, girdi.Ad.Trim(), StringComparison.CurrentCultureIgnoreCase) &&
+                string.Equals(h.SahipAdSoyad, girdi.SahipAdSoyad.Trim(), StringComparison.CurrentCultureIgnoreCase));
+
+            if (mukerrerKayit)
+            {
+                ModelState.AddModelError(string.Empty, "Bu hayvan sahibine ait aynı isimde başka bir evcil hayvan kaydı zaten mevcuttur.");
+            }
+        }
+
+        if (!ModelState.IsValid)
+        {
+            ViewData["EvcilHayvanId"] = id;
+            ViewBag.TurListesi = new SelectList(Turler, girdi.Tur);
+            return View(girdi);
+        }
+
+        _evcilHayvanServisi.Guncelle(id, girdi);
+
+        TempData["BasariMesaji"] = $"'{girdi.Ad!.Trim()}' hasta kartı güncellendi.";
+        return RedirectToAction(nameof(Detay), new { id });
+    }
+
+    [HttpGet]
+    public IActionResult Sil(int? id)
+    {
+        if (id == null || id <= 0)
+        {
+            return NotFound();
+        }
+
+        var hayvan = _evcilHayvanServisi.IdIleGetir(id.Value);
+        if (hayvan == null)
+        {
+            return NotFound();
+        }
+
+        return View(hayvan);
+    }
+
+    [HttpPost, ActionName("Sil")]
+    [ValidateAntiForgeryToken]
+    public IActionResult SilOnay(int id)
+    {
+        var hayvan = _evcilHayvanServisi.IdIleGetir(id);
+        if (hayvan == null)
+        {
+            return NotFound();
+        }
+
+        var silinenAd = hayvan.Ad;
+        _evcilHayvanServisi.Sil(id);
+
+        TempData["BasariMesaji"] = $"'{silinenAd}' ve ilişkili aşı kayıtları veritabanından silindi.";
         return RedirectToAction(nameof(Index));
     }
 }

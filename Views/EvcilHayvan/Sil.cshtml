@@ -1,0 +1,25 @@
+@model EvcilHayvan
+@{
+    ViewData["Title"] = "Hasta Kaydı Silme Onayı";
+}
+
+<div class="card border-danger shadow-sm mt-3" style="max-width: 580px;">
+    <div class="card-header bg-danger text-white">
+        <h4 class="mb-0">Evcil Hayvan Kaydını Sil</h4>
+    </div>
+    <div class="card-body">
+        <p class="mb-3">
+            Aşağıdaki evcil hayvan kaydını (ve varsa bağlı aşı kayıtlarını) veritabanından kalıcı olarak silmek istediğinize emin misiniz?
+        </p>
+        <ul class="list-group mb-3">
+            <li class="list-group-item"><strong>Hasta Adı:</strong> @Model.Ad</li>
+            <li class="list-group-item"><strong>Tür / Irk:</strong> @Model.Tur / @Model.Irk</li>
+            <li class="list-group-item"><strong>Hayvan Sahibi:</strong> @Model.SahipAdSoyad</li>
+        </ul>
+
+        <form asp-controller="EvcilHayvan" asp-action="Sil" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Evet, Kalıcı Olarak Sil</button>
+            <a asp-controller="EvcilHayvan" asp-action="Detay" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>

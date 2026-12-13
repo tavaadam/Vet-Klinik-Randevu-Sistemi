@@ -1,0 +1,25 @@
+@model Hizmet
+@{
+    ViewData["Title"] = "Hizmet Silme Onayı";
+}
+
+<div class="card border-danger shadow-sm mt-3" style="max-width: 580px;">
+    <div class="card-header bg-danger text-white">
+        <h4 class="mb-0">Hizmet Kaydını Sil</h4>
+    </div>
+    <div class="card-body">
+        <p class="mb-3">
+            Aşağıdaki klinik hizmetini veritabanından kalıcı olarak silmek istediğinize emin misiniz?
+        </p>
+        <ul class="list-group mb-3">
+            <li class="list-group-item"><strong>Hizmet Adı:</strong> @Model.Ad</li>
+            <li class="list-group-item"><strong>Kategori:</strong> @Model.Kategori</li>
+            <li class="list-group-item"><strong>Süre / Ücret:</strong> @Model.SureDakika dk / <ucret tutar="@Model.Ucret" /></li>
+        </ul>
+
+        <form asp-controller="Hizmet" asp-action="Sil" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Evet, Kalıcı Olarak Sil</button>
+            <a asp-controller="Hizmet" asp-action="Detay" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>

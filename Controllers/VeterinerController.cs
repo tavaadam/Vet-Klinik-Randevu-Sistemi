@@ -106,4 +106,96 @@ public class VeterinerController : Controller
         TempData["BasariMesaji"] = $"{yeniHekim.AdSoyad} hekim kadrosuna eklendi.";
         return RedirectToAction(nameof(Index));
     }
+
+    [HttpGet]
+    public IActionResult Duzenle(int? id)
+    {
+        if (id == null || id <= 0)
+        {
+            return NotFound();
+        }
+
+        var hekim = _veterinerServisi.IdIleGetir(id.Value);
+        if (hekim == null)
+        {
+            return NotFound();
+        }
+
+        var vm = new VeterinerEkleViewModel
+        {
+            AdSoyad = hekim.AdSoyad,
+            Uzmanlik = hekim.Uzmanlik,
+            Eposta = hekim.Eposta,
+            EpostaTekrar = hekim.Eposta,
+            CalismaSaatleri = hekim.CalismaSaatleri,
+            DeneyimYili = hekim.DeneyimYili,
+            BugunMusaitMi = hekim.BugunMusaitMi
+        };
+
+        ViewData["VeterinerId"] = hekim.Id;
+        return View(vm);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Duzenle(int id, VeterinerEkleViewModel girdi)
+    {
+        if (_veterinerServisi.IdIleGetir(id) == null)
+        {
+            return NotFound();
+        }
+
+        if (!string.IsNullOrWhiteSpace(girdi.Eposta) &&
+            _veterinerServisi.HepsiniGetir().Any(v =>
+                v.Id != id &&
+                string.Equals(v.Eposta, girdi.Eposta.Trim(), StringComparison.OrdinalIgnoreCase)))
+        {
+            ModelState.AddModelError(nameof(VeterinerEkleViewModel.Eposta), "Bu e-posta adresi başka bir veteriner hekim tarafından kullanılmaktadır.");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            ViewData["VeterinerId"] = id;
+            return View(girdi);
+        }
+
+        _veterinerServisi.Guncelle(id, girdi);
+
+        TempData["BasariMesaji"] = $"{girdi.AdSoyad!.Trim()} bilgileri güncellendi.";
+        return RedirectToAction(nameof(Detay), new { id });
+    }
+
+    [HttpGet]
+    public IActionResult Sil(int? id)
+    {
+        if (id == null || id <= 0)
+        {
+            return NotFound();
+        }
+
+        var hekim = _veterinerServisi.IdIleGetir(id.Value);
+        if (hekim == null)
+        {
+            return NotFound();
+        }
+
+        return View(hekim);
+    }
+
+    [HttpPost, ActionName("Sil")]
+    [ValidateAntiForgeryToken]
+    public IActionResult SilOnay(int id)
+    {
+        var hekim = _veterinerServisi.IdIleGetir(id);
+        if (hekim == null)
+        {
+            return NotFound();
+        }
+
+        var silinenAd = hekim.AdSoyad;
+        _veterinerServisi.Sil(id);
+
+        TempData["BasariMesaji"] = $"{silinenAd} kaydı veritabanından silindi.";
+        return RedirectToAction(nameof(Index));
+    }
 }
