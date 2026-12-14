@@ -16,9 +16,9 @@ public class HomeController : Controller
         _hizmetServisi = hizmetServisi;
     }
 
-    public IActionResult Index()
+    public async Task<IActionResult> Index()
     {
-        var oneCikanHizmetler = _hizmetServisi.HepsiniGetir().Take(3).ToList();
+        var oneCikanHizmetler = await _hizmetServisi.OneCikanlariGetirAsync(3);
         return View(oneCikanHizmetler);
     }
 
@@ -31,7 +31,6 @@ public class HomeController : Controller
     [ValidateAntiForgeryToken]
     public IActionResult TemaDegistir(string? secim, string? donusAdresi)
     {
-        // Tema tercihi gizli bir veri olmadigi icin kalici Cookie icinde tutulabilir
         if (string.Equals(secim, "koyu", StringComparison.OrdinalIgnoreCase))
         {
             Response.Cookies.Append("Tema", "koyu", new CookieOptions

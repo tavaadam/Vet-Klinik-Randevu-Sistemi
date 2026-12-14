@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using VetKlinikRandevuSistemi.Data;
 using VetKlinikRandevuSistemi.Models;
 using VetKlinikRandevuSistemi.Models.ViewModels;
@@ -13,63 +14,74 @@ public class AsiKaydiServisi : IAsiKaydiServisi
         _db = db;
     }
 
-    public List<AsiKaydi> HepsiniGetir()
+    public IQueryable<AsiKaydi> Sorgula()
     {
-        return _db.AsiKayitlari
-            .ToList()
-            .OrderBy(a => a.SonrakiDozTarihi)
-            .ToList();
+        return _db.AsiKayitlari.Include(a => a.EvcilHayvan);
     }
 
-    public List<AsiKaydi> HayvanaGoreGetir(int evcilHayvanId)
+    public async Task<List<AsiKaydi>> HepsiniGetirAsync()
     {
-        return _db.AsiKayitlari
-            .ToList()
+        return await _db.AsiKayitlari
+            .Include(a => a.EvcilHayvan)
+            .OrderBy(a => a.SonrakiDozTarihi)
+            .ToListAsync();
+    }
+
+    public async Task<List<AsiKaydi>> HayvanaGoreGetirAsync(int evcilHayvanId)
+    {
+        return await _db.AsiKayitlari
+            .Include(a => a.EvcilHayvan)
             .Where(a => a.EvcilHayvanId == evcilHayvanId)
             .OrderBy(a => a.SonrakiDozTarihi)
-            .ToList();
+            .ToListAsync();
     }
 
-    public AsiKaydi? IdIleGetir(int id)
+    public async Task<AsiKaydi?> IdIleGetirAsync(int id)
     {
-        return _db.AsiKayitlari.Find(id);
+        return await _db.AsiKayitlari
+            .Include(a => a.EvcilHayvan)
+            .FirstOrDefaultAsync(a => a.Id == id);
     }
 
-    public void Ekle(AsiKaydi yeniAsi)
+    public async Task<int> ToplamSayiGetirAsync()
+    {
+        return await _db.AsiKayitlari.CountAsync();
+    }
+
+    public async Task EkleAsync(AsiKaydi yeniAsi)
     {
         _db.AsiKayitlari.Add(yeniAsi);
-        _db.SaveChanges();
+        await _db.SaveChangesAsync();
     }
 
-    public bool Guncelle(int id, AsiKaydiEkleViewModel girdi, EvcilHayvan hayvan)
+    public async Task<bool> GuncelleAsync(int id, AsiKaydiEkleViewModel girdi)
     {
-        var kayit = _db.AsiKayitlari.Find(id);
+        var kayit = await _db.AsiKayitlari.FindAsync(id);
         if (kayit == null)
         {
             return false;
         }
 
-        kayit.EvcilHayvanId = hayvan.Id;
-        kayit.EvcilHayvanAdi = hayvan.Ad;
+        kayit.EvcilHayvanId = girdi.EvcilHayvanId!.Value;
         kayit.AsiAdi = girdi.AsiAdi!.Trim();
         kayit.YapildigiTarih = girdi.YapildigiTarih!.Value;
         kayit.SonrakiDozTarihi = girdi.SonrakiDozTarihi!.Value;
         kayit.Notlar = string.IsNullOrWhiteSpace(girdi.Notlar) ? null : girdi.Notlar.Trim();
 
-        _db.SaveChanges();
+        await _db.SaveChangesAsync();
         return true;
     }
 
-    public bool Sil(int id)
+    public async Task<bool> SilAsync(int id)
     {
-        var kayit = _db.AsiKayitlari.Find(id);
+        var kayit = await _db.AsiKayitlari.FindAsync(id);
         if (kayit == null)
         {
             return false;
         }
 
         _db.AsiKayitlari.Remove(kayit);
-        _db.SaveChanges();
+        await _db.SaveChangesAsync();
         return true;
     }
 }

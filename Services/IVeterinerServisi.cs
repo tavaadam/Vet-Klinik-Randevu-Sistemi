@@ -5,9 +5,11 @@ namespace VetKlinikRandevuSistemi.Services;
 
 public interface IVeterinerServisi
 {
-    List<Veteriner> HepsiniGetir();
-    Veteriner? IdIleGetir(int id);
-    void Ekle(Veteriner yeniVeteriner);
-    bool Guncelle(int id, VeterinerEkleViewModel girdi);
-    bool Sil(int id);
+    IQueryable<Veteriner> Sorgula();
+    Task<List<Veteriner>> HepsiniGetirAsync();
+    Task<Veteriner?> IdIleGetirAsync(int id);
+    Task<int> ToplamSayiGetirAsync();
+    Task EkleAsync(Veteriner yeniVeteriner);
+    Task<bool> GuncelleAsync(int id, VeterinerEkleViewModel girdi);
+    Task<bool> SilAsync(int id);
 }

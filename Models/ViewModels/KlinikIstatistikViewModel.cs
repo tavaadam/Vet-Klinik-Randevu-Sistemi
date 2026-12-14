@@ -2,6 +2,7 @@ namespace VetKlinikRandevuSistemi.Models.ViewModels;
 
 public class KategoriOzetViewModel
 {
+    public int KategoriId { get; set; }
     public string KategoriAdi { get; set; } = string.Empty;
     public int HizmetAdedi { get; set; }
     public decimal OrtalamaUcret { get; set; }

@@ -5,10 +5,12 @@ namespace VetKlinikRandevuSistemi.Services;
 
 public interface IAsiKaydiServisi
 {
-    List<AsiKaydi> HepsiniGetir();
-    List<AsiKaydi> HayvanaGoreGetir(int evcilHayvanId);
-    AsiKaydi? IdIleGetir(int id);
-    void Ekle(AsiKaydi yeniAsi);
-    bool Guncelle(int id, AsiKaydiEkleViewModel girdi, EvcilHayvan hayvan);
-    bool Sil(int id);
+    IQueryable<AsiKaydi> Sorgula();
+    Task<List<AsiKaydi>> HepsiniGetirAsync();
+    Task<List<AsiKaydi>> HayvanaGoreGetirAsync(int evcilHayvanId);
+    Task<AsiKaydi?> IdIleGetirAsync(int id);
+    Task<int> ToplamSayiGetirAsync();
+    Task EkleAsync(AsiKaydi yeniAsi);
+    Task<bool> GuncelleAsync(int id, AsiKaydiEkleViewModel girdi);
+    Task<bool> SilAsync(int id);
 }

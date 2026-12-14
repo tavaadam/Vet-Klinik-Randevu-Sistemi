@@ -21,11 +21,8 @@
         <p class="mb-2"><strong>Doğum Tarihi:</strong> @Model.DogumTarihi.ToString("dd.MM.yyyy")</p>
         <p class="mb-2"><strong>Güncel Kilo:</strong> @Model.Kilo.ToString("0.0") kg</p>
         <p class="mb-2"><strong>Hayvan Sahibi:</strong> @Model.SahipAdSoyad</p>
-        <p class="mb-3"><strong>İletişim Telefonu:</strong> @(Model.SahipTelefon ?? "Belirtilmedi")</p>
-
-        <small class="text-muted d-block mb-3">
-            İstek Metodu: @ViewData["IstekMetodu"] | Aktif Oturum Rolü (Session): <strong>@aktifRol</strong>
-        </small>
+        <p class="mb-2"><strong>İletişim Telefonu:</strong> @(Model.SahipTelefon ?? "Belirtilmedi")</p>
+        <p class="mb-3"><strong>Kayıtlı Aşı Sayısı:</strong> @Model.AsiKayitlari.Count adet</p>
 
         <div class="d-flex flex-wrap gap-2">
             @if (!Model.KlinikOnayliMi && aktifRol == "Veteriner")
@@ -41,7 +38,7 @@
                 Sil
             </a>
             <a asp-controller="AsiKaydi" asp-action="Index" asp-route-hayvanId="@Model.Id" class="btn btn-primary">
-                Aşı Geçmişini Gör
+                Aşı Geçmişini Gör (@Model.AsiKayitlari.Count)
             </a>
             <a asp-controller="AsiKaydi" asp-action="Ekle" asp-route-hayvanId="@Model.Id" class="btn btn-outline-success">
                 + Aşı Ekle

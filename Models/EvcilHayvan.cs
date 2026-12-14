@@ -27,4 +27,6 @@ public class EvcilHayvan
     public string? SahipTelefon { get; set; }
 
     public bool KlinikOnayliMi { get; set; }
+
+    public List<AsiKaydi> AsiKayitlari { get; set; } = new();
 }

@@ -6,7 +6,6 @@ using VetKlinikRandevuSistemi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Servis ve DbContext kayitlari (Scoped)
 builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<VetKlinikContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("VetKlinik")));
@@ -16,7 +15,6 @@ builder.Services.AddScoped<IVeterinerServisi, VeterinerServisi>();
 builder.Services.AddScoped<IEvcilHayvanServisi, EvcilHayvanServisi>();
 builder.Services.AddScoped<IAsiKaydiServisi, AsiKaydiServisi>();
 
-// Session servis kaydi
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
@@ -28,31 +26,27 @@ builder.Services.AddSession(options =>
 
 var app = builder.Build();
 
-// Ilk calistirmada veritabani yoksa bekleyen migration'lari uygula
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<VetKlinikContext>();
-    db.Database.Migrate();
+    await db.Database.MigrateAsync();
 }
 
-// HTTP istek hatti (Middleware Pipeline)
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
 
-// Gelen istekleri ve donen durum kodunu konsola yazdiran basit middleware
 app.Use(async (context, next) =>
 {
-    Console.WriteLine($"-> {context.Request.Method} {context.Request.Path}");
+    Console.WriteLine($"-> {context.Request.Method} {context.Request.Path}{context.Request.QueryString}");
     await next();
     Console.WriteLine($"<- {context.Response.StatusCode}");
 });
 
 app.UseHttpsRedirection();
 
-// Sayi ve tarih baglamada istemci ile sunucunun ayni dili (tr-TR) kullanmasi icin kultur ayari
 var turkceKultur = new CultureInfo("tr-TR");
 app.UseRequestLocalization(new RequestLocalizationOptions
 {

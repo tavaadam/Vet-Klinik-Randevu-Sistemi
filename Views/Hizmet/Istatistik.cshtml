@@ -1,21 +1,26 @@
 @model KlinikIstatistikViewModel
 @{
-    ViewData["Title"] = "Klinik İstatistikleri (LINQ)";
+    ViewData["Title"] = "Klinik İstatistikleri";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
     <div>
         <h2 class="mb-0">Klinik İstatistikleri ve Özet Raporu</h2>
-        <small class="text-muted">LINQ toplama (Aggregate) ve gruplama (GroupBy / Distinct) sorguları ile üretilmiştir.</small>
+        <small class="text-muted">Tüm toplama ve gruplama sorguları doğrudan veritabanında çalıştırılmaktadır.</small>
     </div>
-    <a asp-controller="Hizmet" asp-action="Index" class="btn btn-outline-secondary">Hizmet Listesine Dön</a>
+    <div class="d-flex gap-2">
+        <a asp-controller="Hizmet" asp-action="SorguKarsilastir" asp-route-duzelt="true" class="btn btn-outline-primary">
+            İlişkili Sorgu (Include / N+1)
+        </a>
+        <a asp-controller="Hizmet" asp-action="Index" class="btn btn-outline-secondary">Hizmet Listesine Dön</a>
+    </div>
 </div>
 
 <div class="row g-3 mb-4">
     <div class="col-sm-6 col-lg-3">
         <div class="card shadow-sm h-100">
             <div class="card-body">
-                <small class="text-muted d-block">Toplam Hizmet (Count)</small>
+                <small class="text-muted d-block">Toplam Hizmet</small>
                 <h4 class="mb-1">@Model.ToplamHizmetSayisi</h4>
                 <small class="text-secondary">1.000 TL ve altı: @Model.EkonomikHizmetSayisi adet</small>
             </div>
@@ -24,18 +29,18 @@
     <div class="col-sm-6 col-lg-3">
         <div class="card shadow-sm h-100">
             <div class="card-body">
-                <small class="text-muted d-block">Ortalama Ücret (Average)</small>
+                <small class="text-muted d-block">Ortalama Ücret</small>
                 <h4 class="mb-1"><ucret tutar="@Model.OrtalamaHizmetUcreti" /></h4>
-                <small class="text-secondary">Liste Toplamı (Sum): <ucret tutar="@Model.ToplamListeUcreti" /></small>
+                <small class="text-secondary">Liste Toplamı: <ucret tutar="@Model.ToplamListeUcreti" /></small>
             </div>
         </div>
     </div>
     <div class="col-sm-6 col-lg-3">
         <div class="card shadow-sm h-100">
             <div class="card-body">
-                <small class="text-muted d-block">Ücret Aralığı (Min - Max)</small>
+                <small class="text-muted d-block">Ücret Aralığı (En Düşük - En Yüksek)</small>
                 <h5 class="mb-1"><ucret tutar="@Model.EnDusukUcret" /> - <ucret tutar="@Model.EnYuksekUcret" /></h5>
-                <small class="text-secondary">3.000 TL+ İşlem (Any): @(Model.YuksekUcretliIslemVarMi ? "Var" : "Yok")</small>
+                <small class="text-secondary">3.000 TL+ İşlem: @(Model.YuksekUcretliIslemVarMi ? "Var" : "Yok")</small>
             </div>
         </div>
     </div>
@@ -44,7 +49,7 @@
             <div class="card-body">
                 <small class="text-muted d-block">Yaklaşan Aşılar (30 Gün)</small>
                 <h4 class="mb-1">@Model.YaklasanAsiSayisi</h4>
-                <small class="text-secondary">Tüm Hizmetler Aktif (All): @(Model.TumHizmetlerAktifMi ? "Evet" : "Hayır")</small>
+                <small class="text-secondary">Tüm Hizmetler Aktif: @(Model.TumHizmetlerAktifMi ? "Evet" : "Hayır")</small>
             </div>
         </div>
     </div>
@@ -54,7 +59,7 @@
     <div class="col-lg-7">
         <div class="card shadow-sm h-100">
             <div class="card-header bg-white">
-                <h5 class="mb-0">Hizmet Kategorilerine Göre Dağılım (GroupBy - Method Syntax)</h5>
+                <h5 class="mb-0">Hizmet Kategorilerine Göre Dağılım</h5>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
@@ -72,7 +77,7 @@
                             {
                                 <tr>
                                     <td>
-                                        <a asp-controller="Hizmet" asp-action="Index" asp-route-kategori="@kat.KategoriAdi" class="fw-semibold">
+                                        <a asp-controller="Hizmet" asp-action="Index" asp-route-kategoriId="@kat.KategoriId" class="fw-semibold">
                                             @kat.KategoriAdi
                                         </a>
                                     </td>
@@ -91,7 +96,7 @@
     <div class="col-lg-5">
         <div class="card shadow-sm h-100">
             <div class="card-header bg-white">
-                <h5 class="mb-0">Hasta Türlerine Göre Özet (GroupBy - Query Syntax)</h5>
+                <h5 class="mb-0">Hasta Türlerine Göre Özet</h5>
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
@@ -128,7 +133,7 @@
     <div class="col-md-6">
         <div class="card shadow-sm">
             <div class="card-header bg-white">
-                <h6 class="mb-0">Tekrarsız Hekim Uzmanlık Alanları (Select + Distinct)</h6>
+                <h6 class="mb-0">Hekim Uzmanlık Alanları</h6>
             </div>
             <div class="card-body">
                 @foreach (var u in Model.UzmanlikAlanlari)
@@ -141,7 +146,7 @@
     <div class="col-md-6">
         <div class="card shadow-sm">
             <div class="card-header bg-white">
-                <h6 class="mb-0">Tekrarsız Hayvan Sahipleri (@Model.KayitliHayvanSahipleri.Count Kişi - Distinct)</h6>
+                <h6 class="mb-0">Kayıtlı Hayvan Sahipleri (@Model.KayitliHayvanSahipleri.Count Kişi)</h6>
             </div>
             <div class="card-body">
                 @foreach (var sahip in Model.KayitliHayvanSahipleri)

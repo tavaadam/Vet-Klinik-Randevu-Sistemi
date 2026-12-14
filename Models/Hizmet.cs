@@ -11,8 +11,9 @@ public class Hizmet
     [Required, MaxLength(80)]
     public string Ad { get; set; } = string.Empty;
 
-    [Required, MaxLength(50)]
-    public string Kategori { get; set; } = "Muayene ve Teşhis";
+    public int KategoriId { get; set; }
+
+    public Kategori? Kategori { get; set; }
 
     [Required, MaxLength(300)]
     public string Aciklama { get; set; } = string.Empty;
@@ -23,7 +24,6 @@ public class Hizmet
 
     public bool AktifMi { get; set; } = true;
 
-    // Veritabani tablosuna sutun olarak eklenmez; yalnizca arayuzde sepet durumunu gostermek icin kullanilir
     [NotMapped]
     public bool PlanlamadaSeciliMi { get; set; }
 }

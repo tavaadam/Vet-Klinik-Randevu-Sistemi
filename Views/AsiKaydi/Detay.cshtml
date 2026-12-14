@@ -10,7 +10,9 @@
     <div class="card-body">
         <p class="mb-2">
             <strong>Evcil Hayvan:</strong>
-            <a asp-controller="EvcilHayvan" asp-action="Detay" asp-route-id="@Model.EvcilHayvanId">@Model.EvcilHayvanAdi</a>
+            <a asp-controller="EvcilHayvan" asp-action="Detay" asp-route-id="@Model.EvcilHayvanId">
+                @(Model.EvcilHayvan?.Ad ?? "-")
+            </a>
         </p>
         <p class="mb-2"><strong>Yapıldığı Tarih:</strong> @Model.YapildigiTarih.ToString("dd.MM.yyyy")</p>
         <p class="mb-2"><strong>Bir Sonraki Doz Tarihi:</strong> @Model.SonrakiDozTarihi.ToString("dd.MM.yyyy")</p>

@@ -1,10 +1,9 @@
 @model Hizmet
-@* Tekrar eden hizmet karti icin Partial View; kategori etiketi, <ucret> Tag Helper ve sepete ekleme formu icerir *@
 <div class="col-md-6 col-lg-3 mb-3">
     <div class="card h-100 shadow-sm">
         <div class="card-body d-flex flex-column">
             <div class="mb-2">
-                <span class="badge bg-info text-dark">@Model.Kategori</span>
+                <span class="badge bg-info text-dark">@(Model.Kategori?.Ad ?? "Klinik Hizmeti")</span>
             </div>
             <h5 class="card-title">@Model.Ad</h5>
             <p class="card-text text-muted flex-grow-1 small">@Model.Aciklama</p>

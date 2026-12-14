@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using VetKlinikRandevuSistemi.Data;
 using VetKlinikRandevuSistemi.Models;
 using VetKlinikRandevuSistemi.Models.ViewModels;
@@ -13,25 +14,37 @@ public class VeterinerServisi : IVeterinerServisi
         _db = db;
     }
 
-    public List<Veteriner> HepsiniGetir()
+    public IQueryable<Veteriner> Sorgula()
     {
-        return _db.Veterinerler.ToList();
+        return _db.Veterinerler;
     }
 
-    public Veteriner? IdIleGetir(int id)
+    public async Task<List<Veteriner>> HepsiniGetirAsync()
     {
-        return _db.Veterinerler.Find(id);
+        return await _db.Veterinerler
+            .OrderBy(v => v.AdSoyad)
+            .ToListAsync();
     }
 
-    public void Ekle(Veteriner yeniVeteriner)
+    public async Task<Veteriner?> IdIleGetirAsync(int id)
+    {
+        return await _db.Veterinerler.FindAsync(id);
+    }
+
+    public async Task<int> ToplamSayiGetirAsync()
+    {
+        return await _db.Veterinerler.CountAsync();
+    }
+
+    public async Task EkleAsync(Veteriner yeniVeteriner)
     {
         _db.Veterinerler.Add(yeniVeteriner);
-        _db.SaveChanges();
+        await _db.SaveChangesAsync();
     }
 
-    public bool Guncelle(int id, VeterinerEkleViewModel girdi)
+    public async Task<bool> GuncelleAsync(int id, VeterinerEkleViewModel girdi)
     {
-        var hekim = _db.Veterinerler.Find(id);
+        var hekim = await _db.Veterinerler.FindAsync(id);
         if (hekim == null)
         {
             return false;
@@ -44,20 +57,20 @@ public class VeterinerServisi : IVeterinerServisi
         hekim.DeneyimYili = girdi.DeneyimYili!.Value;
         hekim.BugunMusaitMi = girdi.BugunMusaitMi;
 
-        _db.SaveChanges();
+        await _db.SaveChangesAsync();
         return true;
     }
 
-    public bool Sil(int id)
+    public async Task<bool> SilAsync(int id)
     {
-        var hekim = _db.Veterinerler.Find(id);
+        var hekim = await _db.Veterinerler.FindAsync(id);
         if (hekim == null)
         {
             return false;
         }
 
         _db.Veterinerler.Remove(hekim);
-        _db.SaveChanges();
+        await _db.SaveChangesAsync();
         return true;
     }
 }

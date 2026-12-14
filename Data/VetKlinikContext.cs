@@ -10,6 +10,7 @@ public class VetKlinikContext : DbContext
     {
     }
 
+    public DbSet<Kategori> Kategoriler { get; set; }
     public DbSet<Hizmet> Hizmetler { get; set; }
     public DbSet<Veteriner> Veterinerler { get; set; }
     public DbSet<EvcilHayvan> EvcilHayvanlar { get; set; }
@@ -17,18 +18,37 @@ public class VetKlinikContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<Hizmet>()
+            .HasOne(h => h.Kategori)
+            .WithMany(k => k.Hizmetler)
+            .HasForeignKey(h => h.KategoriId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<AsiKaydi>()
+            .HasOne(a => a.EvcilHayvan)
+            .WithMany(e => e.AsiKayitlari)
+            .HasForeignKey(a => a.EvcilHayvanId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<Kategori>().HasData(
+            new Kategori { Id = 1, Ad = "Muayene ve Teşhis" },
+            new Kategori { Id = 2, Ad = "Aşı ve Koruma" },
+            new Kategori { Id = 3, Ad = "Cerrahi" },
+            new Kategori { Id = 4, Ad = "Bakım ve Hijyen" }
+        );
+
         modelBuilder.Entity<Hizmet>().HasData(
-            new Hizmet { Id = 1, Ad = "Genel Muayene", Kategori = "Muayene ve Teşhis", Aciklama = "Evcil hayvanınızın genel sağlık kontrolü, kilo takibi ve fiziksel muayenesi.", SureDakika = 30, Ucret = 750m, AktifMi = true },
-            new Hizmet { Id = 2, Ad = "Karma Aşı Uygulaması", Kategori = "Aşı ve Koruma", Aciklama = "Kedi ve köpekler için koruyucu karma aşı uygulaması ve aşı takvimi planlaması.", SureDakika = 20, Ucret = 900m, AktifMi = true },
-            new Hizmet { Id = 3, Ad = "Kısırlaştırma Operasyonu", Kategori = "Cerrahi", Aciklama = "Anestezi altında cerrahi kısırlaştırma işlemi ve operasyon sonrası ilk kontrol.", SureDakika = 90, Ucret = 4500m, AktifMi = true },
-            new Hizmet { Id = 4, Ad = "Diş Taşları Temizliği", Kategori = "Bakım ve Hijyen", Aciklama = "Ağız ve diş sağlığı kontrolü ile ultrasonik diş taşı temizliği.", SureDakika = 45, Ucret = 2000m, AktifMi = true },
-            new Hizmet { Id = 5, Ad = "Tıraş ve Genel Bakım", Kategori = "Bakım ve Hijyen", Aciklama = "Tüy bakımı, makas veya makine tıraşı, tırnak kesimi ve kulak temizliği.", SureDakika = 60, Ucret = 1100m, AktifMi = true },
-            new Hizmet { Id = 6, Ad = "İç ve Dış Parazit Uygulaması", Kategori = "Aşı ve Koruma", Aciklama = "Mevsimsel iç ve dış parazit damla veya tablet uygulaması.", SureDakika = 15, Ucret = 650m, AktifMi = true },
-            new Hizmet { Id = 7, Ad = "Kuduz Aşısı Uygulaması", Kategori = "Aşı ve Koruma", Aciklama = "Yıllık zorunlu kuduz aşısı uygulaması ve resmi kayıt işlemi.", SureDakika = 20, Ucret = 750m, AktifMi = true },
-            new Hizmet { Id = 8, Ad = "Mikroçip ve Pasaport Kaydı", Kategori = "Aşı ve Koruma", Aciklama = "Deri altı mikroçip yerleştirilmesi ve evcil hayvan kimlik belgesi düzenlenmesi.", SureDakika = 20, Ucret = 900m, AktifMi = true },
-            new Hizmet { Id = 9, Ad = "Kan ve Biyokimya Tahlili", Kategori = "Muayene ve Teşhis", Aciklama = "Tam kan sayımı (hemogram) ve temel organ fonksiyonlarını ölçen biyokimya analizi.", SureDakika = 35, Ucret = 1400m, AktifMi = true },
-            new Hizmet { Id = 10, Ad = "Ultrason ve Röntgen Çekimi", Kategori = "Muayene ve Teşhis", Aciklama = "Batın ultrasonografisi ve dijital röntgen görüntüleme hizmeti.", SureDakika = 40, Ucret = 1850m, AktifMi = true },
-            new Hizmet { Id = 11, Ad = "Yumuşak Doku ve Yara Cerrahisi", Kategori = "Cerrahi", Aciklama = "Kesik, apse veya deri altı kitlelerinin lokal ya da genel anestezi ile operasyonu.", SureDakika = 75, Ucret = 3600m, AktifMi = true }
+            new Hizmet { Id = 1, Ad = "Genel Muayene", KategoriId = 1, Aciklama = "Evcil hayvanınızın genel sağlık kontrolü, kilo takibi ve fiziksel muayenesi.", SureDakika = 30, Ucret = 750m, AktifMi = true },
+            new Hizmet { Id = 2, Ad = "Karma Aşı Uygulaması", KategoriId = 2, Aciklama = "Kedi ve köpekler için koruyucu karma aşı uygulaması ve aşı takvimi planlaması.", SureDakika = 20, Ucret = 900m, AktifMi = true },
+            new Hizmet { Id = 3, Ad = "Kısırlaştırma Operasyonu", KategoriId = 3, Aciklama = "Anestezi altında cerrahi kısırlaştırma işlemi ve operasyon sonrası ilk kontrol.", SureDakika = 90, Ucret = 4500m, AktifMi = true },
+            new Hizmet { Id = 4, Ad = "Diş Taşları Temizliği", KategoriId = 4, Aciklama = "Ağız ve diş sağlığı kontrolü ile ultrasonik diş taşı temizliği.", SureDakika = 45, Ucret = 2000m, AktifMi = true },
+            new Hizmet { Id = 5, Ad = "Tıraş ve Genel Bakım", KategoriId = 4, Aciklama = "Tüy bakımı, makas veya makine tıraşı, tırnak kesimi ve kulak temizliği.", SureDakika = 60, Ucret = 1100m, AktifMi = true },
+            new Hizmet { Id = 6, Ad = "İç ve Dış Parazit Uygulaması", KategoriId = 2, Aciklama = "Mevsimsel iç ve dış parazit damla veya tablet uygulaması.", SureDakika = 15, Ucret = 650m, AktifMi = true },
+            new Hizmet { Id = 7, Ad = "Kuduz Aşısı Uygulaması", KategoriId = 2, Aciklama = "Yıllık zorunlu kuduz aşısı uygulaması ve resmi kayıt işlemi.", SureDakika = 20, Ucret = 750m, AktifMi = true },
+            new Hizmet { Id = 8, Ad = "Mikroçip ve Pasaport Kaydı", KategoriId = 2, Aciklama = "Deri altı mikroçip yerleştirilmesi ve evcil hayvan kimlik belgesi düzenlenmesi.", SureDakika = 20, Ucret = 900m, AktifMi = true },
+            new Hizmet { Id = 9, Ad = "Kan ve Biyokimya Tahlili", KategoriId = 1, Aciklama = "Tam kan sayımı (hemogram) ve temel organ fonksiyonlarını ölçen biyokimya analizi.", SureDakika = 35, Ucret = 1400m, AktifMi = true },
+            new Hizmet { Id = 10, Ad = "Ultrason ve Röntgen Çekimi", KategoriId = 1, Aciklama = "Batın ultrasonografisi ve dijital röntgen görüntüleme hizmeti.", SureDakika = 40, Ucret = 1850m, AktifMi = true },
+            new Hizmet { Id = 11, Ad = "Yumuşak Doku ve Yara Cerrahisi", KategoriId = 3, Aciklama = "Kesik, apse veya deri altı kitlelerinin lokal ya da genel anestezi ile operasyonu.", SureDakika = 75, Ucret = 3600m, AktifMi = true }
         );
 
         modelBuilder.Entity<Veteriner>().HasData(
@@ -46,9 +66,9 @@ public class VetKlinikContext : DbContext
         );
 
         modelBuilder.Entity<AsiKaydi>().HasData(
-            new AsiKaydi { Id = 1, EvcilHayvanId = 1, EvcilHayvanAdi = "Pamuk", AsiAdi = "Kedi Karma Aşısı (1. Doz)", YapildigiTarih = new DateTime(2026, 6, 15), SonrakiDozTarihi = new DateTime(2027, 6, 15), Notlar = "Herhangi bir yan etki gözlenmedi." },
-            new AsiKaydi { Id = 2, EvcilHayvanId = 1, EvcilHayvanAdi = "Pamuk", AsiAdi = "Kuduz Aşısı", YapildigiTarih = new DateTime(2026, 1, 5), SonrakiDozTarihi = new DateTime(2027, 1, 5), Notlar = "Yıllık tekrar dozu yaklaşıyor." },
-            new AsiKaydi { Id = 3, EvcilHayvanId = 2, EvcilHayvanAdi = "Karabaş", AsiAdi = "Köpek Karma Aşısı", YapildigiTarih = new DateTime(2026, 8, 10), SonrakiDozTarihi = new DateTime(2027, 8, 10), Notlar = "Genel kontrol ile birlikte uygulandı." }
+            new AsiKaydi { Id = 1, EvcilHayvanId = 1, AsiAdi = "Kedi Karma Aşısı (1. Doz)", YapildigiTarih = new DateTime(2026, 6, 15), SonrakiDozTarihi = new DateTime(2027, 6, 15), Notlar = "Herhangi bir yan etki gözlenmedi." },
+            new AsiKaydi { Id = 2, EvcilHayvanId = 1, AsiAdi = "Kuduz Aşısı", YapildigiTarih = new DateTime(2026, 1, 5), SonrakiDozTarihi = new DateTime(2027, 1, 5), Notlar = "Yıllık tekrar dozu yaklaşıyor." },
+            new AsiKaydi { Id = 3, EvcilHayvanId = 2, AsiAdi = "Köpek Karma Aşısı", YapildigiTarih = new DateTime(2026, 8, 10), SonrakiDozTarihi = new DateTime(2027, 8, 10), Notlar = "Genel kontrol ile birlikte uygulandı." }
         );
     }
 }

@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using VetKlinikRandevuSistemi.Data;
 using VetKlinikRandevuSistemi.Models;
 using VetKlinikRandevuSistemi.Models.ViewModels;
@@ -13,41 +14,45 @@ public class EvcilHayvanServisi : IEvcilHayvanServisi
         _db = db;
     }
 
-    public List<EvcilHayvan> HepsiniGetir()
+    public IQueryable<EvcilHayvan> Sorgula()
     {
-        return _db.EvcilHayvanlar.ToList();
+        return _db.EvcilHayvanlar;
     }
 
-    public EvcilHayvan? IdIleGetir(int id)
+    public async Task<List<EvcilHayvan>> HepsiniGetirAsync()
     {
-        return _db.EvcilHayvanlar.Find(id);
+        return await _db.EvcilHayvanlar
+            .OrderBy(e => e.Ad)
+            .ToListAsync();
     }
 
-    public void Ekle(EvcilHayvan yeniHayvan)
+    public async Task<EvcilHayvan?> IdIleGetirAsync(int id)
+    {
+        return await _db.EvcilHayvanlar
+            .Include(e => e.AsiKayitlari)
+            .FirstOrDefaultAsync(e => e.Id == id);
+    }
+
+    public async Task<int> ToplamSayiGetirAsync()
+    {
+        return await _db.EvcilHayvanlar.CountAsync();
+    }
+
+    public async Task EkleAsync(EvcilHayvan yeniHayvan)
     {
         _db.EvcilHayvanlar.Add(yeniHayvan);
-        _db.SaveChanges();
+        await _db.SaveChangesAsync();
     }
 
-    public bool Guncelle(int id, EvcilHayvanEkleViewModel girdi)
+    public async Task<bool> GuncelleAsync(int id, EvcilHayvanEkleViewModel girdi)
     {
-        var hayvan = _db.EvcilHayvanlar.Find(id);
+        var hayvan = await _db.EvcilHayvanlar.FindAsync(id);
         if (hayvan == null)
         {
             return false;
         }
 
-        var yeniAd = girdi.Ad!.Trim();
-        if (hayvan.Ad != yeniAd)
-        {
-            var ilgiliAsilar = _db.AsiKayitlari.ToList().Where(a => a.EvcilHayvanId == id).ToList();
-            foreach (var asi in ilgiliAsilar)
-            {
-                asi.EvcilHayvanAdi = yeniAd;
-            }
-        }
-
-        hayvan.Ad = yeniAd;
+        hayvan.Ad = girdi.Ad!.Trim();
         hayvan.Tur = girdi.Tur!.Trim();
         hayvan.Irk = string.IsNullOrWhiteSpace(girdi.Irk) ? "Belirtilmedi" : girdi.Irk.Trim();
         hayvan.DogumTarihi = girdi.DogumTarihi!.Value;
@@ -55,39 +60,34 @@ public class EvcilHayvanServisi : IEvcilHayvanServisi
         hayvan.SahipAdSoyad = girdi.SahipAdSoyad!.Trim();
         hayvan.SahipTelefon = string.IsNullOrWhiteSpace(girdi.SahipTelefon) ? null : girdi.SahipTelefon.Trim();
 
-        _db.SaveChanges();
+        await _db.SaveChangesAsync();
         return true;
     }
 
-    public bool Sil(int id)
+    public async Task<bool> SilAsync(int id)
     {
-        var hayvan = _db.EvcilHayvanlar.Find(id);
+        var hayvan = await _db.EvcilHayvanlar.FindAsync(id);
         if (hayvan == null)
         {
             return false;
         }
 
-        var ilgiliAsilar = _db.AsiKayitlari.ToList().Where(a => a.EvcilHayvanId == id).ToList();
-        foreach (var asi in ilgiliAsilar)
-        {
-            _db.AsiKayitlari.Remove(asi);
-        }
-
+        // AsiKayitlari uzerinde ON DELETE CASCADE tanimli oldugu icin bagli asilari veritabani otomatik siler
         _db.EvcilHayvanlar.Remove(hayvan);
-        _db.SaveChanges();
+        await _db.SaveChangesAsync();
         return true;
     }
 
-    public bool KlinikOnayla(int id)
+    public async Task<bool> KlinikOnaylaAsync(int id)
     {
-        var hayvan = _db.EvcilHayvanlar.Find(id);
+        var hayvan = await _db.EvcilHayvanlar.FindAsync(id);
         if (hayvan == null)
         {
             return false;
         }
 
         hayvan.KlinikOnayliMi = true;
-        _db.SaveChanges();
+        await _db.SaveChangesAsync();
         return true;
     }
 }

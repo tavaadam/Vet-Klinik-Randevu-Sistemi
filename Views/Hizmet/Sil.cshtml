@@ -13,7 +13,7 @@
         </p>
         <ul class="list-group mb-3">
             <li class="list-group-item"><strong>Hizmet Adı:</strong> @Model.Ad</li>
-            <li class="list-group-item"><strong>Kategori:</strong> @Model.Kategori</li>
+            <li class="list-group-item"><strong>Kategori:</strong> @(Model.Kategori?.Ad ?? "Belirtilmedi")</li>
             <li class="list-group-item"><strong>Süre / Ücret:</strong> @Model.SureDakika dk / <ucret tutar="@Model.Ucret" /></li>
         </ul>
 

@@ -15,9 +15,8 @@ public class OturumController : Controller
     }
 
     [HttpGet]
-    public IActionResult Index()
+    public async Task<IActionResult> Index()
     {
-        // Hafta 11 Identity eklenene kadar aktif rol bilgisi Cookie'de degil, sunucudaki Session'da tutulur
         ViewData["AktifRol"] = HttpContext.Session.GetString(RolAnahtari) ?? "Uye";
         ViewData["SepetGoruntulemeSayisi"] = HttpContext.Session.GetInt32("SepetGoruntulemeSayisi") ?? 0;
 
@@ -26,7 +25,8 @@ public class OturumController : Controller
 
         if (int.TryParse(Request.Cookies["SonIncelenenHizmet"], out var sonId))
         {
-            ViewData["SonHizmetAdi"] = _hizmetServisi.IdIleGetir(sonId)?.Ad;
+            var sonHizmet = await _hizmetServisi.IdIleGetirAsync(sonId);
+            ViewData["SonHizmetAdi"] = sonHizmet?.Ad;
         }
 
         ViewData["SeciliTema"] = Request.Cookies["Tema"] == "koyu" ? "Koyu Tema" : "Açık Tema";

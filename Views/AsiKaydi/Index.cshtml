@@ -55,7 +55,7 @@ else
                     <tr>
                         <td class="fw-semibold">
                             <a asp-controller="EvcilHayvan" asp-action="Detay" asp-route-id="@asi.EvcilHayvanId">
-                                @asi.EvcilHayvanAdi
+                                @(asi.EvcilHayvan?.Ad ?? "-")
                             </a>
                         </td>
                         <td>@asi.AsiAdi</td>

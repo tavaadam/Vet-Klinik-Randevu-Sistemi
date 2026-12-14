@@ -7,11 +7,9 @@ public class AsiKaydi
     [Key]
     public int Id { get; set; }
 
-    // Iliskiler (Foreign Key + Navigation) gelecek hafta kurulacagi icin simdilik duz tam sayi sutunu
     public int EvcilHayvanId { get; set; }
 
-    [Required, MaxLength(40)]
-    public string EvcilHayvanAdi { get; set; } = string.Empty;
+    public EvcilHayvan? EvcilHayvan { get; set; }
 
     [Required, MaxLength(80)]
     public string AsiAdi { get; set; } = string.Empty;

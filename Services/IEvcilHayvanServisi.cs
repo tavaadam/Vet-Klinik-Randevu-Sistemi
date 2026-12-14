@@ -5,10 +5,12 @@ namespace VetKlinikRandevuSistemi.Services;
 
 public interface IEvcilHayvanServisi
 {
-    List<EvcilHayvan> HepsiniGetir();
-    EvcilHayvan? IdIleGetir(int id);
-    void Ekle(EvcilHayvan yeniHayvan);
-    bool Guncelle(int id, EvcilHayvanEkleViewModel girdi);
-    bool Sil(int id);
-    bool KlinikOnayla(int id);
+    IQueryable<EvcilHayvan> Sorgula();
+    Task<List<EvcilHayvan>> HepsiniGetirAsync();
+    Task<EvcilHayvan?> IdIleGetirAsync(int id);
+    Task<int> ToplamSayiGetirAsync();
+    Task EkleAsync(EvcilHayvan yeniHayvan);
+    Task<bool> GuncelleAsync(int id, EvcilHayvanEkleViewModel girdi);
+    Task<bool> SilAsync(int id);
+    Task<bool> KlinikOnaylaAsync(int id);
 }

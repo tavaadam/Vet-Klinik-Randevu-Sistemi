@@ -13,7 +13,7 @@ public class HizmetEkleViewModel : IValidatableObject
 
     [Required(ErrorMessage = "Lütfen bir hizmet kategorisi seçiniz.")]
     [Display(Name = "Hizmet Kategorisi")]
-    public string? Kategori { get; set; } = "Muayene ve Teşhis";
+    public int? KategoriId { get; set; }
 
     [StringLength(300, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
     [DataType(DataType.MultilineText)]

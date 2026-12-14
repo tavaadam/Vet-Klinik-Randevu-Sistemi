@@ -82,3 +82,11 @@ Web Programlama dersi dönem projesi kapsamında ASP.NET Core MVC (.NET 10 LTS) 
 * Bellekteki statik listeler kaldırılarak `Data/VetKlinikContext.cs` içerisine `DbSet` tabloları (`Hizmetler`, `Veterinerler`, `EvcilHayvanlar`, `AsiKayitlari`) ve `OnModelCreating` / `HasData` başlangıç (seed) verileri taşındı; ilk Code First migration (`Ilk`) üretildi.
 * `Hizmet`, `Veteriner`, `EvcilHayvan` ve `AsiKaydi` modüllerinin tamamında `ToList`, `Find`, `Add`, `Remove`, `SaveChanges` ve EF Core **Change Tracking** (`Update()` çağırmadan özellik güncelleme) ile iki adımlı (`GET` onay + `POST` `\[ActionName("Sil")]`) tam **CRUD** işlemleri tamamlandı.
 
+### Hafta 10
+
+* Hizmet kategorileri için tek doğruluk kaynağı olarak `Kategori` entity sınıfı ve `Kategoriler` tablosu oluşturuldu; `HizmetServisi` içerisindeki sabit kategori listesi kaldırıldı.
+* `Kategori` - `Hizmet` (`KategoriId`) ve `EvcilHayvan` - `AsiKaydi` (`EvcilHayvanId`) bire-çok (1-N) ilişkileri foreign key, referans/koleksiyon navigation property'leri ve `OnModelCreating` Fluent API (`HasOne` / `WithMany` / `HasForeignKey` / `OnDelete(DeleteBehavior.Cascade)`) ile kurularak `Iliskiler` migration'ı üretildi.
+* Detay ve liste ekranlarında ilişkili veriler `Include` (`INNER JOIN`) ile tek sorguda yüklendi; kategori özet sayfasında (`/Kategori`) `Include` kullanmadan koleksiyon navigation üzerinden (`k.Hizmetler.Count`) SQL alt sorgusu çalıştırıldı.
+* Liste, filtreleme, sıralama, sayfalama (`Hizmet/Index`, `EvcilHayvan/Index`, `Veteriner/Index`) ve istatistik (`/Hizmet/Istatistik`) sorguları `IEnumerable<T>` bellek içi süzmeden `IQueryable<T>` veritabanı sorgularına taşındı; SQL'e çevrilemeyen Türkçe `StringComparison.CurrentCultureIgnoreCase` aramaları (`/Hizmet/Ara`, `/Veteriner/Ara`) bilinçli olarak istemci/sunucu belleğine (`ToListAsync`) alındı.
+* Döngü içi sorgulamanın yol açtığı `N+1` sorgu problemi ve `Include` ile tek sorguya düşürülmesi `/Hizmet/SorguKarsilastir` ekranında karşılaştırmalı olarak gösterildi; tüm servis, ViewComponent (`InvokeAsync`) ve Controller metotları `async` / `await` (`ToListAsync`, `FirstOrDefaultAsync`, `FindAsync`, `CountAsync`, `SaveChangesAsync`) yapısına geçirildi.
+

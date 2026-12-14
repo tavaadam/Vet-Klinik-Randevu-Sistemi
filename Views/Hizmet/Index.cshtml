@@ -19,6 +19,7 @@
         </small>
     </div>
     <div class="d-flex gap-2">
+        <a asp-controller="Kategori" asp-action="Index" class="btn btn-outline-secondary">Kategoriler</a>
         <a asp-controller="Hizmet" asp-action="Istatistik" class="btn btn-outline-primary">Klinik İstatistikleri</a>
         <a asp-controller="Hizmet" asp-action="Ekle" class="btn btn-success">+ Yeni Hizmet Ekle</a>
     </div>
@@ -28,7 +29,7 @@
 {
     <div class="alert alert-light border d-flex flex-wrap justify-content-between align-items-center py-2 mb-3">
         <div>
-            <small class="text-muted">Son incelediğiniz hizmet (Cookie):</small>
+            <small class="text-muted">Son incelediğiniz hizmet:</small>
             <a asp-controller="Hizmet" asp-action="Detay" asp-route-id="@sonIncelenen.Id" class="fw-semibold ms-1">
                 @sonIncelenen.Ad
             </a>
@@ -41,12 +42,12 @@
 
 <form asp-controller="Hizmet" asp-action="Index" method="get" class="row g-2 mb-4">
     <div class="col-md-3">
-        <select name="kategori" asp-items="ViewBag.KategoriListesi" class="form-select">
+        <select name="kategoriId" asp-items="ViewBag.KategoriListesi" class="form-select">
             <option value="">Tüm Kategoriler</option>
         </select>
     </div>
     <div class="col-md-4">
-        <input type="text" name="kelime" value="@Model.ArananKelime" class="form-control" placeholder="Hizmet adı veya açıklama ara (örn: iç, aşı)..." />
+        <input type="text" name="kelime" value="@Model.ArananKelime" class="form-control" placeholder="Hizmet adı veya açıklama ara..." />
     </div>
     <div class="col-md-3">
         <select name="sirala" asp-items="siralamaSecenekleri" class="form-select"></select>
@@ -59,7 +60,11 @@
 
 @if (Model.Hizmetler.Count == 0)
 {
-    <div class="alert alert-warning">Seçtiğiniz filtreye uygun bir klinik hizmeti bulunamadı.</div>
+    <div class="alert alert-warning">
+        Seçtiğiniz filtreye uygun bir klinik hizmeti bulunamadı.
+        Türkçe büyük/küçük harf duyarlı detaylı arama için
+        <a asp-controller="Hizmet" asp-action="Ara" asp-route-kelime="@Model.ArananKelime" class="alert-link">Detaylı Hizmet Araması</a> sayfasını kullanabilirsiniz.
+    </div>
 }
 else
 {
@@ -78,7 +83,7 @@ else
                     <a class="page-link"
                        asp-controller="Hizmet"
                        asp-action="Index"
-                       asp-route-kategori="@Model.SeciliKategori"
+                       asp-route-kategoriId="@Model.SeciliKategoriId"
                        asp-route-kelime="@Model.ArananKelime"
                        asp-route-sirala="@Model.Sirala"
                        asp-route-sayfa="@(Model.Sayfa - 1)">Önceki</a>
@@ -90,7 +95,7 @@ else
                         <a class="page-link"
                            asp-controller="Hizmet"
                            asp-action="Index"
-                           asp-route-kategori="@Model.SeciliKategori"
+                           asp-route-kategoriId="@Model.SeciliKategoriId"
                            asp-route-kelime="@Model.ArananKelime"
                            asp-route-sirala="@Model.Sirala"
                            asp-route-sayfa="@i">@i</a>
@@ -101,7 +106,7 @@ else
                     <a class="page-link"
                        asp-controller="Hizmet"
                        asp-action="Index"
-                       asp-route-kategori="@Model.SeciliKategori"
+                       asp-route-kategoriId="@Model.SeciliKategoriId"
                        asp-route-kelime="@Model.ArananKelime"
                        asp-route-sirala="@Model.Sirala"
                        asp-route-sayfa="@(Model.Sayfa + 1)">Sonraki</a>

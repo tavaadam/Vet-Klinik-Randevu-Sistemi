@@ -23,14 +23,14 @@ public class KlinikOzetViewComponent : ViewComponent
         _asiKaydiServisi = asiKaydiServisi;
     }
 
-    public IViewComponentResult Invoke()
+    public async Task<IViewComponentResult> InvokeAsync()
     {
         var ozet = new KlinikOzetModel
         {
-            ToplamHizmetSayisi = _hizmetServisi.HepsiniGetir().Count,
-            ToplamVeterinerSayisi = _veterinerServisi.HepsiniGetir().Count,
-            ToplamEvcilHayvanSayisi = _evcilHayvanServisi.HepsiniGetir().Count,
-            ToplamAsiKaydiSayisi = _asiKaydiServisi.HepsiniGetir().Count
+            ToplamHizmetSayisi = await _hizmetServisi.ToplamSayiGetirAsync(),
+            ToplamVeterinerSayisi = await _veterinerServisi.ToplamSayiGetirAsync(),
+            ToplamEvcilHayvanSayisi = await _evcilHayvanServisi.ToplamSayiGetirAsync(),
+            ToplamAsiKaydiSayisi = await _asiKaydiServisi.ToplamSayiGetirAsync()
         };
 
         return View(ozet);

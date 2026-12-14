@@ -5,10 +5,16 @@ namespace VetKlinikRandevuSistemi.Services;
 
 public interface IHizmetServisi
 {
-    List<Hizmet> HepsiniGetir();
-    List<string> KategorileriGetir();
-    Hizmet? IdIleGetir(int id);
-    void Ekle(Hizmet yeniHizmet);
-    bool Guncelle(int id, HizmetEkleViewModel girdi);
-    bool Sil(int id);
+    IQueryable<Hizmet> Sorgula();
+    Task<List<Hizmet>> HepsiniGetirAsync();
+    Task<List<Hizmet>> OneCikanlariGetirAsync(int adet);
+    Task<List<Kategori>> KategorileriGetirAsync();
+    Task<List<KategoriSatiriViewModel>> KategoriOzetiGetirAsync();
+    Task<Hizmet?> IdIleGetirAsync(int id);
+    Task<int> ToplamSayiGetirAsync();
+    Task<KlinikIstatistikViewModel> IstatistikGetirAsync();
+    Task<SorguKarsilastirmaViewModel> SorguKarsilastirAsync(bool duzelt);
+    Task EkleAsync(Hizmet yeniHizmet);
+    Task<bool> GuncelleAsync(int id, HizmetEkleViewModel girdi);
+    Task<bool> SilAsync(int id);
 }

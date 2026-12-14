@@ -19,7 +19,6 @@ public class SepetController : Controller
     [HttpGet]
     public IActionResult Index()
     {
-        // Session uzerinde int sayac okuma ve yazma
         var sayac = (HttpContext.Session.GetInt32(SayacAnahtari) ?? 0) + 1;
         HttpContext.Session.SetInt32(SayacAnahtari, sayac);
         ViewData["SepetGoruntulemeSayisi"] = sayac;
@@ -30,16 +29,14 @@ public class SepetController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Ekle(int id)
+    public async Task<IActionResult> Ekle(int id)
     {
-        // Ucret ve sure istemciden alinmaz; sunucudaki servisten okunur
-        var hizmet = _hizmetServisi.IdIleGetir(id);
+        var hizmet = await _hizmetServisi.IdIleGetirAsync(id);
         if (hizmet == null)
         {
             return NotFound();
         }
 
-        // 1. Oku -> 2. Degistir -> 3. Geri Yaz (NesneYaz unutulursa sepet bos kalir)
         var sepet = HttpContext.Session.NesneOku<List<SepetSatiri>>(SepetAnahtari) ?? new List<SepetSatiri>();
         var mevcutSatir = sepet.FirstOrDefault(s => s.HizmetId == hizmet.Id);
 

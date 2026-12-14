@@ -18,30 +18,30 @@ public class AsiKaydiController : Controller
     }
 
     [HttpGet]
-    public IActionResult Index([FromQuery] int? hayvanId)
+    public async Task<IActionResult> Index([FromQuery] int? hayvanId)
     {
-        var hayvanlar = _evcilHayvanServisi.HepsiniGetir();
+        var hayvanlar = await _evcilHayvanServisi.HepsiniGetirAsync();
         ViewBag.HayvanListesi = new SelectList(hayvanlar, "Id", "Ad", hayvanId);
 
         if (hayvanId.HasValue && hayvanId.Value > 0)
         {
-            var seciliHayvan = _evcilHayvanServisi.IdIleGetir(hayvanId.Value);
+            var seciliHayvan = await _evcilHayvanServisi.IdIleGetirAsync(hayvanId.Value);
             ViewData["SeciliHayvanAdi"] = seciliHayvan?.Ad;
-            return View(_asiKaydiServisi.HayvanaGoreGetir(hayvanId.Value));
+            return View(await _asiKaydiServisi.HayvanaGoreGetirAsync(hayvanId.Value));
         }
 
-        return View(_asiKaydiServisi.HepsiniGetir());
+        return View(await _asiKaydiServisi.HepsiniGetirAsync());
     }
 
     [HttpGet]
-    public IActionResult Detay(int? id)
+    public async Task<IActionResult> Detay(int? id)
     {
         if (id == null || id <= 0)
         {
             return NotFound();
         }
 
-        var kayit = _asiKaydiServisi.IdIleGetir(id.Value);
+        var kayit = await _asiKaydiServisi.IdIleGetirAsync(id.Value);
         if (kayit == null)
         {
             return NotFound();
@@ -51,9 +51,9 @@ public class AsiKaydiController : Controller
     }
 
     [HttpGet]
-    public IActionResult Ekle([FromQuery] int? hayvanId)
+    public async Task<IActionResult> Ekle([FromQuery] int? hayvanId)
     {
-        HayvanSecenekleriniYukle(hayvanId);
+        await HayvanSecenekleriniYukleAsync(hayvanId);
 
         var model = new AsiKaydiEkleViewModel();
         if (hayvanId.HasValue && hayvanId.Value > 0)
@@ -66,12 +66,12 @@ public class AsiKaydiController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Ekle(AsiKaydiEkleViewModel girdi)
+    public async Task<IActionResult> Ekle(AsiKaydiEkleViewModel girdi)
     {
         EvcilHayvan? hayvan = null;
         if (girdi.EvcilHayvanId.HasValue)
         {
-            hayvan = _evcilHayvanServisi.IdIleGetir(girdi.EvcilHayvanId.Value);
+            hayvan = await _evcilHayvanServisi.IdIleGetirAsync(girdi.EvcilHayvanId.Value);
             if (hayvan == null)
             {
                 ModelState.AddModelError(nameof(AsiKaydiEkleViewModel.EvcilHayvanId), "Seçilen evcil hayvan sistemde bulunamadı.");
@@ -80,7 +80,8 @@ public class AsiKaydiController : Controller
 
         if (hayvan != null && !string.IsNullOrWhiteSpace(girdi.AsiAdi) && girdi.YapildigiTarih.HasValue)
         {
-            var ayniAsiVar = _asiKaydiServisi.HayvanaGoreGetir(hayvan.Id).Any(a =>
+            var hayvanAsilari = await _asiKaydiServisi.HayvanaGoreGetirAsync(hayvan.Id);
+            var ayniAsiVar = hayvanAsilari.Any(a =>
                 string.Equals(a.AsiAdi, girdi.AsiAdi.Trim(), StringComparison.CurrentCultureIgnoreCase) &&
                 a.YapildigiTarih.Date == girdi.YapildigiTarih.Value.Date);
 
@@ -92,35 +93,34 @@ public class AsiKaydiController : Controller
 
         if (!ModelState.IsValid)
         {
-            HayvanSecenekleriniYukle(girdi.EvcilHayvanId);
+            await HayvanSecenekleriniYukleAsync(girdi.EvcilHayvanId);
             return View(girdi);
         }
 
         var yeniKayit = new AsiKaydi
         {
             EvcilHayvanId = hayvan!.Id,
-            EvcilHayvanAdi = hayvan.Ad,
             AsiAdi = girdi.AsiAdi!.Trim(),
             YapildigiTarih = girdi.YapildigiTarih!.Value,
             SonrakiDozTarihi = girdi.SonrakiDozTarihi!.Value,
             Notlar = string.IsNullOrWhiteSpace(girdi.Notlar) ? null : girdi.Notlar.Trim()
         };
 
-        _asiKaydiServisi.Ekle(yeniKayit);
+        await _asiKaydiServisi.EkleAsync(yeniKayit);
 
         TempData["BasariMesaji"] = $"{hayvan.Ad} için '{yeniKayit.AsiAdi}' kaydı veritabanına eklendi.";
         return RedirectToAction(nameof(Index), new { hayvanId = hayvan.Id });
     }
 
     [HttpGet]
-    public IActionResult Duzenle(int? id)
+    public async Task<IActionResult> Duzenle(int? id)
     {
         if (id == null || id <= 0)
         {
             return NotFound();
         }
 
-        var kayit = _asiKaydiServisi.IdIleGetir(id.Value);
+        var kayit = await _asiKaydiServisi.IdIleGetirAsync(id.Value);
         if (kayit == null)
         {
             return NotFound();
@@ -136,15 +136,15 @@ public class AsiKaydiController : Controller
         };
 
         ViewData["AsiKaydiId"] = kayit.Id;
-        HayvanSecenekleriniYukle(kayit.EvcilHayvanId);
+        await HayvanSecenekleriniYukleAsync(kayit.EvcilHayvanId);
         return View(vm);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Duzenle(int id, AsiKaydiEkleViewModel girdi)
+    public async Task<IActionResult> Duzenle(int id, AsiKaydiEkleViewModel girdi)
     {
-        if (_asiKaydiServisi.IdIleGetir(id) == null)
+        if (await _asiKaydiServisi.IdIleGetirAsync(id) == null)
         {
             return NotFound();
         }
@@ -152,7 +152,7 @@ public class AsiKaydiController : Controller
         EvcilHayvan? hayvan = null;
         if (girdi.EvcilHayvanId.HasValue)
         {
-            hayvan = _evcilHayvanServisi.IdIleGetir(girdi.EvcilHayvanId.Value);
+            hayvan = await _evcilHayvanServisi.IdIleGetirAsync(girdi.EvcilHayvanId.Value);
             if (hayvan == null)
             {
                 ModelState.AddModelError(nameof(AsiKaydiEkleViewModel.EvcilHayvanId), "Seçilen evcil hayvan sistemde bulunamadı.");
@@ -161,7 +161,8 @@ public class AsiKaydiController : Controller
 
         if (hayvan != null && !string.IsNullOrWhiteSpace(girdi.AsiAdi) && girdi.YapildigiTarih.HasValue)
         {
-            var ayniAsiVar = _asiKaydiServisi.HayvanaGoreGetir(hayvan.Id).Any(a =>
+            var hayvanAsilari = await _asiKaydiServisi.HayvanaGoreGetirAsync(hayvan.Id);
+            var ayniAsiVar = hayvanAsilari.Any(a =>
                 a.Id != id &&
                 string.Equals(a.AsiAdi, girdi.AsiAdi.Trim(), StringComparison.CurrentCultureIgnoreCase) &&
                 a.YapildigiTarih.Date == girdi.YapildigiTarih.Value.Date);
@@ -175,25 +176,25 @@ public class AsiKaydiController : Controller
         if (!ModelState.IsValid)
         {
             ViewData["AsiKaydiId"] = id;
-            HayvanSecenekleriniYukle(girdi.EvcilHayvanId);
+            await HayvanSecenekleriniYukleAsync(girdi.EvcilHayvanId);
             return View(girdi);
         }
 
-        _asiKaydiServisi.Guncelle(id, girdi, hayvan!);
+        await _asiKaydiServisi.GuncelleAsync(id, girdi);
 
         TempData["BasariMesaji"] = $"'{girdi.AsiAdi!.Trim()}' aşı kaydı güncellendi.";
         return RedirectToAction(nameof(Index), new { hayvanId = hayvan!.Id });
     }
 
     [HttpGet]
-    public IActionResult Sil(int? id)
+    public async Task<IActionResult> Sil(int? id)
     {
         if (id == null || id <= 0)
         {
             return NotFound();
         }
 
-        var kayit = _asiKaydiServisi.IdIleGetir(id.Value);
+        var kayit = await _asiKaydiServisi.IdIleGetirAsync(id.Value);
         if (kayit == null)
         {
             return NotFound();
@@ -204,9 +205,9 @@ public class AsiKaydiController : Controller
 
     [HttpPost, ActionName("Sil")]
     [ValidateAntiForgeryToken]
-    public IActionResult SilOnay(int id)
+    public async Task<IActionResult> SilOnay(int id)
     {
-        var kayit = _asiKaydiServisi.IdIleGetir(id);
+        var kayit = await _asiKaydiServisi.IdIleGetirAsync(id);
         if (kayit == null)
         {
             return NotFound();
@@ -214,15 +215,15 @@ public class AsiKaydiController : Controller
 
         var hayvanId = kayit.EvcilHayvanId;
         var asiAdi = kayit.AsiAdi;
-        _asiKaydiServisi.Sil(id);
+        await _asiKaydiServisi.SilAsync(id);
 
         TempData["BasariMesaji"] = $"'{asiAdi}' aşı kaydı veritabanından silindi.";
         return RedirectToAction(nameof(Index), new { hayvanId });
     }
 
-    private void HayvanSecenekleriniYukle(int? seciliId = null)
+    private async Task HayvanSecenekleriniYukleAsync(int? seciliId = null)
     {
-        var hayvanlar = _evcilHayvanServisi.HepsiniGetir();
+        var hayvanlar = await _evcilHayvanServisi.HepsiniGetirAsync();
         ViewBag.HayvanListesi = new SelectList(hayvanlar, "Id", "Ad", seciliId);
     }
 }

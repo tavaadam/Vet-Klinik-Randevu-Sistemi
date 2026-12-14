@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = Model.Ad;
     var benzerler = ViewData["BenzerHizmetler"] as List<Hizmet>;
+    var kategoriAdi = Model.Kategori?.Ad ?? "Belirtilmedi";
 }
 
 <div class="card shadow-sm mt-3" style="max-width: 680px;">
@@ -12,7 +13,7 @@
             {
                 <span class="badge bg-success me-1">Planlama Sepetinde</span>
             }
-            <span class="badge bg-info text-dark">@Model.Kategori</span>
+            <span class="badge bg-info text-dark">@kategoriAdi</span>
         </div>
     </div>
     <div class="card-body">
@@ -20,7 +21,7 @@
         <ul class="list-group list-group-flush mb-3">
             <li class="list-group-item d-flex justify-content-between">
                 <span>Hizmet Kategorisi:</span>
-                <strong>@Model.Kategori</strong>
+                <strong>@kategoriAdi</strong>
             </li>
             <li class="list-group-item d-flex justify-content-between">
                 <span>Tahmini İşlem Süresi:</span>
@@ -45,7 +46,7 @@
             <a asp-controller="Hizmet" asp-action="Sil" asp-route-id="@Model.Id" class="btn btn-outline-danger">
                 Sil
             </a>
-            <a asp-controller="Hizmet" asp-action="Index" asp-route-kategori="@Model.Kategori" class="btn btn-outline-primary">
+            <a asp-controller="Hizmet" asp-action="Index" asp-route-kategoriId="@Model.KategoriId" class="btn btn-outline-primary">
                 Bu Kategoridekiler
             </a>
             <a asp-controller="Hizmet" asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
@@ -64,10 +65,4 @@
             }
         </div>
     </div>
-}
-
-@section Scripts {
-    <script>
-        console.log("Hizmet detay sayfasi acildi: @Model.Id");
-    </script>
 }

@@ -12,7 +12,7 @@
             Aşağıdaki aşı kaydını veritabanından kalıcı olarak silmek istediğinize emin misiniz?
         </p>
         <ul class="list-group mb-3">
-            <li class="list-group-item"><strong>Evcil Hayvan:</strong> @Model.EvcilHayvanAdi</li>
+            <li class="list-group-item"><strong>Evcil Hayvan:</strong> @(Model.EvcilHayvan?.Ad ?? "-")</li>
             <li class="list-group-item"><strong>Aşı Adı:</strong> @Model.AsiAdi</li>
             <li class="list-group-item"><strong>Yapıldığı / Sonraki Doz:</strong> @Model.YapildigiTarih.ToString("dd.MM.yyyy") / @Model.SonrakiDozTarihi.ToString("dd.MM.yyyy")</li>
         </ul>

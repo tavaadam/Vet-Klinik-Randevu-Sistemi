@@ -28,11 +28,6 @@ namespace VetKlinikRandevuSistemi.Migrations
                         .HasMaxLength(80)
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("EvcilHayvanAdi")
-                        .IsRequired()
-                        .HasMaxLength(40)
-                        .HasColumnType("TEXT");
-
                     b.Property<int>("EvcilHayvanId")
                         .HasColumnType("INTEGER");
 
@@ -48,6 +43,8 @@ namespace VetKlinikRandevuSistemi.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("EvcilHayvanId");
+
                     b.ToTable("AsiKayitlari");
 
                     b.HasData(
@@ -55,7 +52,6 @@ namespace VetKlinikRandevuSistemi.Migrations
                         {
                             Id = 1,
                             AsiAdi = "Kedi Karma Aşısı (1. Doz)",
-                            EvcilHayvanAdi = "Pamuk",
                             EvcilHayvanId = 1,
                             Notlar = "Herhangi bir yan etki gözlenmedi.",
                             SonrakiDozTarihi = new DateTime(2027, 6, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
@@ -65,7 +61,6 @@ namespace VetKlinikRandevuSistemi.Migrations
                         {
                             Id = 2,
                             AsiAdi = "Kuduz Aşısı",
-                            EvcilHayvanAdi = "Pamuk",
                             EvcilHayvanId = 1,
                             Notlar = "Yıllık tekrar dozu yaklaşıyor.",
                             SonrakiDozTarihi = new DateTime(2027, 1, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
@@ -75,7 +70,6 @@ namespace VetKlinikRandevuSistemi.Migrations
                         {
                             Id = 3,
                             AsiAdi = "Köpek Karma Aşısı",
-                            EvcilHayvanAdi = "Karabaş",
                             EvcilHayvanId = 2,
                             Notlar = "Genel kontrol ile birlikte uygulandı.",
                             SonrakiDozTarihi = new DateTime(2027, 8, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
@@ -208,10 +202,8 @@ namespace VetKlinikRandevuSistemi.Migrations
                     b.Property<bool>("AktifMi")
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("Kategori")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("TEXT");
+                    b.Property<int>("KategoriId")
+                        .HasColumnType("INTEGER");
 
                     b.Property<int>("SureDakika")
                         .HasColumnType("INTEGER");
@@ -220,6 +212,8 @@ namespace VetKlinikRandevuSistemi.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("KategoriId");
 
                     b.ToTable("Hizmetler");
 
@@ -230,7 +224,7 @@ namespace VetKlinikRandevuSistemi.Migrations
                             Aciklama = "Evcil hayvanınızın genel sağlık kontrolü, kilo takibi ve fiziksel muayenesi.",
                             Ad = "Genel Muayene",
                             AktifMi = true,
-                            Kategori = "Muayene ve Teşhis",
+                            KategoriId = 1,
                             SureDakika = 30,
                             Ucret = 750m
                         },
@@ -240,7 +234,7 @@ namespace VetKlinikRandevuSistemi.Migrations
                             Aciklama = "Kedi ve köpekler için koruyucu karma aşı uygulaması ve aşı takvimi planlaması.",
                             Ad = "Karma Aşı Uygulaması",
                             AktifMi = true,
-                            Kategori = "Aşı ve Koruma",
+                            KategoriId = 2,
                             SureDakika = 20,
                             Ucret = 900m
                         },
@@ -250,7 +244,7 @@ namespace VetKlinikRandevuSistemi.Migrations
                             Aciklama = "Anestezi altında cerrahi kısırlaştırma işlemi ve operasyon sonrası ilk kontrol.",
                             Ad = "Kısırlaştırma Operasyonu",
                             AktifMi = true,
-                            Kategori = "Cerrahi",
+                            KategoriId = 3,
                             SureDakika = 90,
                             Ucret = 4500m
                         },
@@ -260,7 +254,7 @@ namespace VetKlinikRandevuSistemi.Migrations
                             Aciklama = "Ağız ve diş sağlığı kontrolü ile ultrasonik diş taşı temizliği.",
                             Ad = "Diş Taşları Temizliği",
                             AktifMi = true,
-                            Kategori = "Bakım ve Hijyen",
+                            KategoriId = 4,
                             SureDakika = 45,
                             Ucret = 2000m
                         },
@@ -270,7 +264,7 @@ namespace VetKlinikRandevuSistemi.Migrations
                             Aciklama = "Tüy bakımı, makas veya makine tıraşı, tırnak kesimi ve kulak temizliği.",
                             Ad = "Tıraş ve Genel Bakım",
                             AktifMi = true,
-                            Kategori = "Bakım ve Hijyen",
+                            KategoriId = 4,
                             SureDakika = 60,
                             Ucret = 1100m
                         },
@@ -280,7 +274,7 @@ namespace VetKlinikRandevuSistemi.Migrations
                             Aciklama = "Mevsimsel iç ve dış parazit damla veya tablet uygulaması.",
                             Ad = "İç ve Dış Parazit Uygulaması",
                             AktifMi = true,
-                            Kategori = "Aşı ve Koruma",
+                            KategoriId = 2,
                             SureDakika = 15,
                             Ucret = 650m
                         },
@@ -290,7 +284,7 @@ namespace VetKlinikRandevuSistemi.Migrations
                             Aciklama = "Yıllık zorunlu kuduz aşısı uygulaması ve resmi kayıt işlemi.",
                             Ad = "Kuduz Aşısı Uygulaması",
                             AktifMi = true,
-                            Kategori = "Aşı ve Koruma",
+                            KategoriId = 2,
                             SureDakika = 20,
                             Ucret = 750m
                         },
@@ -300,7 +294,7 @@ namespace VetKlinikRandevuSistemi.Migrations
                             Aciklama = "Deri altı mikroçip yerleştirilmesi ve evcil hayvan kimlik belgesi düzenlenmesi.",
                             Ad = "Mikroçip ve Pasaport Kaydı",
                             AktifMi = true,
-                            Kategori = "Aşı ve Koruma",
+                            KategoriId = 2,
                             SureDakika = 20,
                             Ucret = 900m
                         },
@@ -310,7 +304,7 @@ namespace VetKlinikRandevuSistemi.Migrations
                             Aciklama = "Tam kan sayımı (hemogram) ve temel organ fonksiyonlarını ölçen biyokimya analizi.",
                             Ad = "Kan ve Biyokimya Tahlili",
                             AktifMi = true,
-                            Kategori = "Muayene ve Teşhis",
+                            KategoriId = 1,
                             SureDakika = 35,
                             Ucret = 1400m
                         },
@@ -320,7 +314,7 @@ namespace VetKlinikRandevuSistemi.Migrations
                             Aciklama = "Batın ultrasonografisi ve dijital röntgen görüntüleme hizmeti.",
                             Ad = "Ultrason ve Röntgen Çekimi",
                             AktifMi = true,
-                            Kategori = "Muayene ve Teşhis",
+                            KategoriId = 1,
                             SureDakika = 40,
                             Ucret = 1850m
                         },
@@ -330,9 +324,47 @@ namespace VetKlinikRandevuSistemi.Migrations
                             Aciklama = "Kesik, apse veya deri altı kitlelerinin lokal ya da genel anestezi ile operasyonu.",
                             Ad = "Yumuşak Doku ve Yara Cerrahisi",
                             AktifMi = true,
-                            Kategori = "Cerrahi",
+                            KategoriId = 3,
                             SureDakika = 75,
                             Ucret = 3600m
+                        });
+                });
+
+            modelBuilder.Entity("VetKlinikRandevuSistemi.Models.Kategori", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Kategoriler");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Ad = "Muayene ve Teşhis"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Ad = "Aşı ve Koruma"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Ad = "Cerrahi"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Ad = "Bakım ve Hijyen"
                         });
                 });
 
@@ -406,6 +438,38 @@ namespace VetKlinikRandevuSistemi.Migrations
                             Eposta = "murat.demir@pativeteriner.com",
                             Uzmanlik = "Dermatoloji ve Egzotik Hayvan"
                         });
+                });
+
+            modelBuilder.Entity("VetKlinikRandevuSistemi.Models.AsiKaydi", b =>
+                {
+                    b.HasOne("VetKlinikRandevuSistemi.Models.EvcilHayvan", "EvcilHayvan")
+                        .WithMany("AsiKayitlari")
+                        .HasForeignKey("EvcilHayvanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EvcilHayvan");
+                });
+
+            modelBuilder.Entity("VetKlinikRandevuSistemi.Models.Hizmet", b =>
+                {
+                    b.HasOne("VetKlinikRandevuSistemi.Models.Kategori", "Kategori")
+                        .WithMany("Hizmetler")
+                        .HasForeignKey("KategoriId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Kategori");
+                });
+
+            modelBuilder.Entity("VetKlinikRandevuSistemi.Models.EvcilHayvan", b =>
+                {
+                    b.Navigation("AsiKayitlari");
+                });
+
+            modelBuilder.Entity("VetKlinikRandevuSistemi.Models.Kategori", b =>
+                {
+                    b.Navigation("Hizmetler");
                 });
 #pragma warning restore 612, 618
         }
