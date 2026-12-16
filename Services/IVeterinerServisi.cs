@@ -11,5 +11,6 @@ public interface IVeterinerServisi
     Task<int> ToplamSayiGetirAsync();
     Task EkleAsync(Veteriner yeniVeteriner);
     Task<bool> GuncelleAsync(int id, VeterinerEkleViewModel girdi);
+    Task HizmetleriGuncelleAsync(int veterinerId, List<int>? hizmetIdleri);
     Task<bool> SilAsync(int id);
 }

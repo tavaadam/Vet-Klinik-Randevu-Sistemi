@@ -31,4 +31,5 @@ public class EvcilHayvan
     public bool KlinikOnayliMi { get; set; }
 
     public List<AsiKaydi> AsiKayitlari { get; set; } = new();
+    public List<Randevu> Randevular { get; set; } = new();
 }

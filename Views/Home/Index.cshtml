@@ -9,8 +9,9 @@
             Evcil hayvanlarınızın muayene, koruyucu aşı takibi ve klinik işlemleri için tüm süreçleri tek yerden yönetebilirsiniz.
         </p>
         <div class="d-flex flex-wrap gap-2">
-            <a asp-controller="Hizmet" asp-action="Index" class="btn btn-primary px-4 rounded-pill">Tüm Hizmetler</a>
-            <a asp-controller="Veteriner" asp-action="Index" class="btn btn-outline-primary px-4 rounded-pill">Hekim Kadromuz</a>
+            <a asp-controller="Randevu" asp-action="Ekle" class="btn btn-primary px-4 rounded-pill">Randevu Al</a>
+            <a asp-controller="Hizmet" asp-action="Index" class="btn btn-outline-primary px-4 rounded-pill">Tüm Hizmetler</a>
+            <a asp-controller="Veteriner" asp-action="Index" class="btn btn-outline-secondary px-4 rounded-pill">Hekim Kadromuz</a>
             <a asp-controller="EvcilHayvan" asp-action="Ekle" class="btn btn-success px-4 rounded-pill">+ Hasta Kaydı Oluştur</a>
         </div>
     </div>

@@ -1,0 +1,81 @@
+@model List<Randevu>
+    @{
+        ViewData["Title"] = "Randevular";
+        var seciliDurum = ViewData["SeciliDurum"] as string;
+        var randevuAlabilirMi = User.IsInRole("Admin") || User.IsInRole("Uye");
+        var durumListesi = new SelectList(
+            new[] { "Bekliyor", "Onaylandý", "Tamamlandý", "Reddedildi" },
+            seciliDurum);
+    }
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <div>
+            <h2 class="mb-0">Randevular</h2>
+            <small class="text-muted">Toplam @Model.Count randevu listeleniyor</small>
+        </div>
+        @if (randevuAlabilirMi)
+        {
+            <a asp-action="Ekle" class="btn btn-success">+ Yeni Randevu Al</a>
+        }
+    </div>
+
+    <form asp-action="Index" method="get" class="row g-2 mb-4">
+        <div class="col-sm-6 col-md-4">
+            <select name="durum" asp-items="durumListesi" class="form-select">
+                <option value="">-- Tüm Durumlar --</option>
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Filtrele</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Sýfýrla</a>
+        </div>
+    </form>
+
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-info">Kayýtlý randevu bulunamadý.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Tarih / Saat</th>
+                        <th>Evcil Hayvan</th>
+                        <th>Hizmet</th>
+                        <th>Veteriner Hekim</th>
+                        <th>Ücret</th>
+                        <th>Durum</th>
+                        <th>Ýþlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model)
+                    {
+                        var rozetSinifi = r.Durum switch
+                        {
+                            "Onaylandý" => "bg-primary",
+                            "Tamamlandý" => "bg-success",
+                            "Reddedildi" => "bg-danger",
+                            _ => "bg-warning text-dark"
+                        };
+                        <tr>
+                            <td>
+                                <strong>@r.RandevuTarihi.ToString("dd.MM.yyyy")</strong><br />
+                                <small class="text-muted">@r.RandevuTarihi.ToString("HH:mm") - @r.BitisTarihi.ToString("HH:mm") (@r.SureDakika dk)</small>
+                            </td>
+                            <td class="fw-semibold">@(r.EvcilHayvan?.Ad ?? "-")</td>
+                            <td>@(r.Hizmet?.Ad ?? "-")</td>
+                            <td>@(r.Veteriner?.AdSoyad ?? "-")</td>
+                            <td><ucret tutar="@r.Ucret" /></td>
+                            <td><span class="badge @rozetSinifi">@r.Durum</span></td>
+                            <td>
+                                <a asp-action="Detay" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">Detay</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }

@@ -1,0 +1,24 @@
+@model Randevu
+@{
+    ViewData["Title"] = "Randevu Silme Onayý";
+}
+
+<div class="card border-danger shadow-sm mt-3" style="max-width: 580px;">
+    <div class="card-header bg-danger text-white">
+        <h4 class="mb-0">Randevu Kaydýný Sil / Ýptal Et</h4>
+    </div>
+    <div class="card-body">
+        <p class="mb-3">Aþaðýdaki randevuyu sistemden silmek istediðinize emin misiniz?</p>
+        <ul class="list-group mb-3">
+            <li class="list-group-item"><strong>Evcil Hayvan:</strong> @(Model.EvcilHayvan?.Ad ?? "-")</li>
+            <li class="list-group-item"><strong>Hizmet:</strong> @(Model.Hizmet?.Ad ?? "-")</li>
+            <li class="list-group-item"><strong>Veteriner:</strong> @(Model.Veteriner?.AdSoyad ?? "-")</li>
+            <li class="list-group-item"><strong>Tarih / Saat:</strong> @Model.RandevuTarihi.ToString("dd.MM.yyyy HH:mm")</li>
+        </ul>
+
+        <form asp-action="Sil" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Evet, Sil</button>
+            <a asp-action="Detay" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>

@@ -22,13 +22,18 @@ public class VeterinerServisi : IVeterinerServisi
     public async Task<List<Veteriner>> HepsiniGetirAsync()
     {
         return await _db.Veterinerler
+            .Include(v => v.VeterinerHizmetler)
+                .ThenInclude(vh => vh.Hizmet)
             .OrderBy(v => v.AdSoyad)
             .ToListAsync();
     }
 
     public async Task<Veteriner?> IdIleGetirAsync(int id)
     {
-        return await _db.Veterinerler.FindAsync(id);
+        return await _db.Veterinerler
+            .Include(v => v.VeterinerHizmetler)
+                .ThenInclude(vh => vh.Hizmet)
+            .FirstOrDefaultAsync(v => v.Id == id);
     }
 
     public async Task<int> ToplamSayiGetirAsync()
@@ -45,10 +50,7 @@ public class VeterinerServisi : IVeterinerServisi
     public async Task<bool> GuncelleAsync(int id, VeterinerEkleViewModel girdi)
     {
         var hekim = await _db.Veterinerler.FindAsync(id);
-        if (hekim == null)
-        {
-            return false;
-        }
+        if (hekim == null) return false;
 
         hekim.AdSoyad = girdi.AdSoyad!.Trim();
         hekim.Uzmanlik = girdi.Uzmanlik!.Trim();
@@ -61,13 +63,35 @@ public class VeterinerServisi : IVeterinerServisi
         return true;
     }
 
+    public async Task HizmetleriGuncelleAsync(int veterinerId, List<int>? hizmetIdleri)
+    {
+        var secilenler = (hizmetIdleri ?? new List<int>()).Distinct().ToList();
+
+        var mevcutlar = await _db.VeterinerHizmetler
+            .Where(vh => vh.VeterinerId == veterinerId)
+            .ToListAsync();
+
+        var silinecekler = mevcutlar.Where(vh => !secilenler.Contains(vh.HizmetId)).ToList();
+        if (silinecekler.Count > 0)
+            _db.VeterinerHizmetler.RemoveRange(silinecekler);
+
+        var mevcutIdler = mevcutlar.Select(vh => vh.HizmetId).ToHashSet();
+        foreach (var hizmetId in secilenler.Where(id => !mevcutIdler.Contains(id)))
+        {
+            _db.VeterinerHizmetler.Add(new VeterinerHizmet
+            {
+                VeterinerId = veterinerId,
+                HizmetId = hizmetId
+            });
+        }
+
+        await _db.SaveChangesAsync();
+    }
+
     public async Task<bool> SilAsync(int id)
     {
         var hekim = await _db.Veterinerler.FindAsync(id);
-        if (hekim == null)
-        {
-            return false;
-        }
+        if (hekim == null) return false;
 
         _db.Veterinerler.Remove(hekim);
         await _db.SaveChangesAsync();

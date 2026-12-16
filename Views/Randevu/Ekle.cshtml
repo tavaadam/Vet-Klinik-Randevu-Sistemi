@@ -1,0 +1,96 @@
+@model RandevuEkleViewModel
+@{
+    ViewData["Title"] = "Yeni Randevu Al";
+    var hekimler = ViewBag.HekimDetaylari as List<Veteriner> ?? new();
+}
+
+<h2 class="mb-3">Yeni Randevu Oluþtur</h2>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form asp-action="Ekle" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="EvcilHayvanId" class="form-label"></label>
+                        <select asp-for="EvcilHayvanId" asp-items="ViewBag.HayvanListesi" class="form-select">
+                            <option value="">-- Evcil Hayvan Seçiniz --</option>
+                        </select>
+                        <span asp-validation-for="EvcilHayvanId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="HizmetId" class="form-label"></label>
+                        <select asp-for="HizmetId" asp-items="ViewBag.HizmetListesi" class="form-select">
+                            <option value="">-- Klinik Hizmeti Seçiniz --</option>
+                        </select>
+                        <span asp-validation-for="HizmetId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="VeterinerId" class="form-label"></label>
+                        <select asp-for="VeterinerId" asp-items="ViewBag.VeterinerListesi" class="form-select">
+                            <option value="">-- Veteriner Hekim Seçiniz --</option>
+                        </select>
+                        <span asp-validation-for="VeterinerId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Tarih" class="form-label"></label>
+                            <input asp-for="Tarih" class="form-control" />
+                            <span asp-validation-for="Tarih" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Saat" class="form-label"></label>
+                            <select asp-for="Saat" asp-items="ViewBag.SaatListesi" class="form-select"></select>
+                            <span asp-validation-for="Saat" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="SikayetNotu" class="form-label"></label>
+                        <textarea asp-for="SikayetNotu" rows="2" class="form-control" placeholder="Varsa þikayet veya ön bilgi..."></textarea>
+                        <span asp-validation-for="SikayetNotu" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Randevu Talebi Oluþtur</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Ýptal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h6 class="mb-0">Hekim Çalýþma Saatleri ve Verdikleri Hizmetler</h6>
+            </div>
+            <div class="card-body">
+                @foreach (var h in hekimler)
+                {
+                    <div class="mb-3 pb-2 border-bottom">
+                        <div class="d-flex justify-content-between">
+                            <strong>@h.AdSoyad</strong>
+                            <span class="text-muted small">@h.CalismaSaatleri</span>
+                        </div>
+                        <div class="mt-1">
+                            @foreach (var vh in h.VeterinerHizmetler.Where(x => x.Hizmet != null))
+                            {
+                                <span class="badge kategori-rozet me-1 mb-1">@vh.Hizmet!.Ad</span>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

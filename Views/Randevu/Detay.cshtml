@@ -1,0 +1,100 @@
+@model Randevu
+@{
+    ViewData["Title"] = "Randevu Detayý #" + Model.Id;
+    var hekimYetkisi = ViewBag.HekimIslemYetkisi is true;
+    var duzenlemeYetkisi = ViewBag.DuzenlemeYetkisi is true;
+    var silmeYetkisi = ViewBag.SilmeYetkisi is true;
+
+    var rozetSinifi = Model.Durum switch
+    {
+        "Onaylandý" => "bg-primary",
+        "Tamamlandý" => "bg-success",
+        "Reddedildi" => "bg-danger",
+        _ => "bg-warning text-dark"
+    };
+}
+
+<div class="row g-4 mt-1">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">Randevu #@Model.Id</h4>
+                <span class="badge @rozetSinifi">@Model.Durum</span>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush mb-3">
+                    <li class="list-group-item d-flex justify-content-between px-0">
+                        <span>Evcil Hayvan:</span>
+                        <strong>@(Model.EvcilHayvan?.Ad ?? "-") (@(Model.EvcilHayvan?.Tur ?? "-"))</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between px-0">
+                        <span>Hizmet:</span>
+                        <strong>@(Model.Hizmet?.Ad ?? "-")</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between px-0">
+                        <span>Veteriner Hekim:</span>
+                        <strong>@(Model.Veteriner?.AdSoyad ?? "-")</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between px-0">
+                        <span>Tarih ve Saat:</span>
+                        <strong>@Model.RandevuTarihi.ToString("dd.MM.yyyy HH:mm") - @Model.BitisTarihi.ToString("HH:mm")</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between px-0">
+                        <span>Ýþlem Süresi ve Ücret:</span>
+                        <span><strong>@Model.SureDakika dk</strong> / <ucret tutar="@Model.Ucret" /></span>
+                    </li>
+                    <li class="list-group-item px-0">
+                        <span class="d-block text-muted small">Hasta Sahibi Notu:</span>
+                        <span>@(Model.SikayetNotu ?? "Belirtilmedi")</span>
+                    </li>
+                    <li class="list-group-item px-0">
+                        <span class="d-block text-muted small">Hekim Muayene Notu:</span>
+                        <span>@(Model.MuayeneNotu ?? "Henüz muayene notu girilmedi.")</span>
+                    </li>
+                </ul>
+
+                <div class="d-flex flex-wrap gap-2">
+                    @if (hekimYetkisi && Model.Durum == "Bekliyor")
+                    {
+                        <form asp-action="Onayla" asp-route-id="@Model.Id" method="post">
+                            <button type="submit" class="btn btn-success">Randevuyu Onayla</button>
+                        </form>
+                        <form asp-action="Reddet" asp-route-id="@Model.Id" method="post">
+                            <button type="submit" class="btn btn-outline-danger">Reddet</button>
+                        </form>
+                    }
+                    @if (duzenlemeYetkisi)
+                    {
+                        <a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-outline-warning">Düzenle</a>
+                    }
+                    @if (silmeYetkisi)
+                    {
+                        <a asp-action="Sil" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil / Ýptal Et</a>
+                    }
+                    <a asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (hekimYetkisi && Model.Durum != "Reddedildi")
+    {
+        <div class="col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h5 class="mb-0">Muayene Notu ve Tamamlama</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="MuayeneNotuKaydet" asp-route-id="@Model.Id" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">Hekim Muayene Notu</label>
+                            <textarea name="muayeneNotu" rows="4" class="form-control" maxlength="500"
+                                      placeholder="Muayene bulgularý, uygulanan iþlem ve önerileri yazýnýz...">@Model.MuayeneNotu</textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Muayene Notunu Kaydet ve Tamamla</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+</div>

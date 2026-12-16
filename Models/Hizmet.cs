@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace VetKlinikRandevuSistemi.Models;
 
@@ -24,5 +23,6 @@ public class Hizmet
 
     public bool AktifMi { get; set; } = true;
 
-    
+    public List<VeterinerHizmet> VeterinerHizmetler { get; set; } = new();
+    public List<Randevu> Randevular { get; set; } = new();
 }

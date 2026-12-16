@@ -10,10 +10,12 @@ namespace VetKlinikRandevuSistemi.Controllers;
 public class VeterinerController : Controller
 {
     private readonly IVeterinerServisi _veterinerServisi;
+    private readonly IHizmetServisi _hizmetServisi;
 
-    public VeterinerController(IVeterinerServisi veterinerServisi)
+    public VeterinerController(IVeterinerServisi veterinerServisi, IHizmetServisi hizmetServisi)
     {
         _veterinerServisi = veterinerServisi;
+        _hizmetServisi = hizmetServisi;
     }
 
     [HttpGet]
@@ -60,8 +62,9 @@ public class VeterinerController : Controller
 
     [Authorize(Roles = "Admin")]
     [HttpGet]
-    public IActionResult Ekle()
+    public async Task<IActionResult> Ekle()
     {
+        ViewBag.TumHizmetler = await _hizmetServisi.HepsiniGetirAsync();
         return View(new VeterinerEkleViewModel
         {
             CalismaSaatleri = "09:00 - 17:30",
@@ -83,7 +86,10 @@ public class VeterinerController : Controller
         }
 
         if (!ModelState.IsValid)
+        {
+            ViewBag.TumHizmetler = await _hizmetServisi.HepsiniGetirAsync();
             return View(girdi);
+        }
 
         var yeniHekim = new Veteriner
         {
@@ -96,6 +102,8 @@ public class VeterinerController : Controller
         };
 
         await _veterinerServisi.EkleAsync(yeniHekim);
+        await _veterinerServisi.HizmetleriGuncelleAsync(yeniHekim.Id, girdi.SeciliHizmetIdleri);
+
         TempData["BasariMesaji"] = $"{yeniHekim.AdSoyad} hekim kadrosuna eklendi.";
         return RedirectToAction(nameof(Index));
     }
@@ -110,6 +118,8 @@ public class VeterinerController : Controller
         if (hekim == null) return NotFound();
 
         ViewData["VeterinerId"] = hekim.Id;
+        ViewBag.TumHizmetler = await _hizmetServisi.HepsiniGetirAsync();
+
         return View(new VeterinerEkleViewModel
         {
             AdSoyad = hekim.AdSoyad,
@@ -118,7 +128,8 @@ public class VeterinerController : Controller
             EpostaTekrar = hekim.Eposta,
             CalismaSaatleri = hekim.CalismaSaatleri,
             DeneyimYili = hekim.DeneyimYili,
-            BugunMusaitMi = hekim.BugunMusaitMi
+            BugunMusaitMi = hekim.BugunMusaitMi,
+            SeciliHizmetIdleri = hekim.VeterinerHizmetler.Select(vh => vh.HizmetId).ToList()
         });
     }
 
@@ -132,10 +143,13 @@ public class VeterinerController : Controller
         if (!ModelState.IsValid)
         {
             ViewData["VeterinerId"] = id;
+            ViewBag.TumHizmetler = await _hizmetServisi.HepsiniGetirAsync();
             return View(girdi);
         }
 
         await _veterinerServisi.GuncelleAsync(id, girdi);
+        await _veterinerServisi.HizmetleriGuncelleAsync(id, girdi.SeciliHizmetIdleri);
+
         TempData["BasariMesaji"] = $"{girdi.AdSoyad!.Trim()} bilgileri güncellendi.";
         return RedirectToAction(nameof(Detay), new { id });
     }

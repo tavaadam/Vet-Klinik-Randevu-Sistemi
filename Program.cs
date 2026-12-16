@@ -35,6 +35,7 @@ builder.Services.AddScoped<IHizmetServisi, HizmetServisi>();
 builder.Services.AddScoped<IVeterinerServisi, VeterinerServisi>();
 builder.Services.AddScoped<IEvcilHayvanServisi, EvcilHayvanServisi>();
 builder.Services.AddScoped<IAsiKaydiServisi, AsiKaydiServisi>();
+builder.Services.AddScoped<IRandevuServisi, RandevuServisi>();
 
 var app = builder.Build();
 
@@ -67,13 +68,59 @@ using (var scope = app.Services.CreateScope())
 
     await HesapOlustur("b241200005@sakarya.edu.tr", "sau", "Ömer Faruk Arda", "Admin");
     await HesapOlustur("ahmet.yilmaz@pativeteriner.com", "vet123", "Dr. Ahmet Yılmaz", "Veteriner");
-    var ornekUye = await HesapOlustur("ayse.demir@ornek.com", "uye123", "Ayşe Demir", "Uye");
+    await HesapOlustur("zeynep.kaya@pativeteriner.com", "vet123", "Dr. Zeynep Kaya", "Veteriner");
+    await HesapOlustur("murat.demir@pativeteriner.com", "vet123", "Dr. Murat Demir", "Veteriner");
 
-    var ayseninHayvanlari = await db.EvcilHayvanlar
-        .Where(h => h.SahipAdSoyad == "Ayşe Demir" && h.SahipKullaniciId == null)
-        .ToListAsync();
-    foreach (var hayvan in ayseninHayvanlari)
-        hayvan.SahipKullaniciId = ornekUye.Id;
+    var ayse = await HesapOlustur("ayse.demir@ornek.com", "uye123", "Ayşe Demir", "Uye");
+    var mehmet = await HesapOlustur("mehmet.celik@ornek.com", "uye123", "Mehmet Çelik", "Uye");
+
+    var sahipsizHayvanlar = await db.EvcilHayvanlar.Where(h => h.SahipKullaniciId == null).ToListAsync();
+    foreach (var h in sahipsizHayvanlar)
+    {
+        if (h.SahipAdSoyad == "Ayşe Demir") h.SahipKullaniciId = ayse.Id;
+        else if (h.SahipAdSoyad == "Mehmet Çelik") h.SahipKullaniciId = mehmet.Id;
+    }
+
+    if (!await db.Randevular.AnyAsync())
+    {
+        var yarin = DateTime.Today.AddDays(1);
+        db.Randevular.AddRange(
+            new Randevu
+            {
+                EvcilHayvanId = 1,
+                VeterinerId = 2,
+                HizmetId = 1,
+                RandevuTarihi = DateTime.Today.AddDays(-2).AddHours(10),
+                SureDakika = 30,
+                Ucret = 750m,
+                Durum = RandevuDurumu.Tamamlandi,
+                SikayetNotu = "Rutin sağlık kontrolü",
+                MuayeneNotu = "Genel muayene bulguları normal, kilo takibi dengeli."
+            },
+            new Randevu
+            {
+                EvcilHayvanId = 2,
+                VeterinerId = 1,
+                HizmetId = 4,
+                RandevuTarihi = yarin.AddHours(11),
+                SureDakika = 45,
+                Ucret = 2000m,
+                Durum = RandevuDurumu.Onaylandi,
+                SikayetNotu = "Diş taşı kontrolü"
+            },
+            new Randevu
+            {
+                EvcilHayvanId = 4,
+                VeterinerId = 1,
+                HizmetId = 1,
+                RandevuTarihi = yarin.AddHours(14),
+                SureDakika = 30,
+                Ucret = 750m,
+                Durum = RandevuDurumu.Bekliyor,
+                SikayetNotu = "İştahsızlık şikayeti"
+            }
+        );
+    }
 
     await db.SaveChangesAsync();
 }

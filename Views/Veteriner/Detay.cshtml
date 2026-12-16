@@ -1,9 +1,10 @@
 @model Veteriner
 @{
     ViewData["Title"] = Model.AdSoyad;
+    var hizmetler = Model.VeterinerHizmetler.Where(vh => vh.Hizmet != null).Select(vh => vh.Hizmet!).ToList();
 }
 
-<div class="card shadow-sm mt-3" style="max-width: 600px;">
+<div class="card shadow-sm mt-3" style="max-width: 640px;">
     <div class="card-header d-flex justify-content-between align-items-center">
         <h3 class="mb-0">@Model.AdSoyad</h3>
         @if (Model.BugunMusaitMi)
@@ -20,7 +21,27 @@
         <p class="mb-2"><strong>Kurumsal E-posta:</strong> @Model.Eposta</p>
         <p class="mb-2"><strong>Müsaitlik / Çalışma Saatleri:</strong> @Model.CalismaSaatleri</p>
         <p class="mb-3"><strong>Mesleki Deneyim:</strong> @Model.DeneyimYili Yıl</p>
-        <div class="d-flex gap-2">
+
+        <div class="mb-3">
+            <strong class="d-block mb-2">Verebildiği Hizmetler:</strong>
+            @if (hizmetler.Count == 0)
+            {
+                <span class="text-muted small">Henüz hizmet tanımlanmamış.</span>
+            }
+            else
+            {
+                @foreach (var h in hizmetler)
+                {
+                    <span class="badge kategori-rozet me-1 mb-1 p-2">@h.Ad</span>
+                }
+            }
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            @if (!User.IsInRole("Veteriner"))
+            {
+                <a asp-controller="Randevu" asp-action="Ekle" asp-route-veterinerId="@Model.Id" class="btn btn-primary">Randevu Al</a>
+            }
             @if (User.IsInRole("Admin"))
             {
                 <a asp-controller="Veteriner" asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-outline-warning">Düzenle</a>

@@ -24,4 +24,7 @@ public class Veteriner
     public int DeneyimYili { get; set; }
 
     public bool BugunMusaitMi { get; set; } = true;
+
+    public List<VeterinerHizmet> VeterinerHizmetler { get; set; } = new();
+    public List<Randevu> Randevular { get; set; } = new();
 }

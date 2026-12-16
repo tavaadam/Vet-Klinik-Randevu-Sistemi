@@ -16,6 +16,8 @@ public class VetKlinikContext : IdentityDbContext<UygulamaKullanici>
     public DbSet<Veteriner> Veterinerler { get; set; }
     public DbSet<EvcilHayvan> EvcilHayvanlar { get; set; }
     public DbSet<AsiKaydi> AsiKayitlari { get; set; }
+    public DbSet<VeterinerHizmet> VeterinerHizmetler { get; set; }
+    public DbSet<Randevu> Randevular { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -31,6 +33,39 @@ public class VetKlinikContext : IdentityDbContext<UygulamaKullanici>
             .HasOne(a => a.EvcilHayvan)
             .WithMany(e => e.AsiKayitlari)
             .HasForeignKey(a => a.EvcilHayvanId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<VeterinerHizmet>()
+            .HasKey(vh => new { vh.VeterinerId, vh.HizmetId });
+
+        modelBuilder.Entity<VeterinerHizmet>()
+            .HasOne(vh => vh.Veteriner)
+            .WithMany(v => v.VeterinerHizmetler)
+            .HasForeignKey(vh => vh.VeterinerId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<VeterinerHizmet>()
+            .HasOne(vh => vh.Hizmet)
+            .WithMany(h => h.VeterinerHizmetler)
+            .HasForeignKey(vh => vh.HizmetId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<Randevu>()
+            .HasOne(r => r.EvcilHayvan)
+            .WithMany(e => e.Randevular)
+            .HasForeignKey(r => r.EvcilHayvanId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<Randevu>()
+            .HasOne(r => r.Veteriner)
+            .WithMany(v => v.Randevular)
+            .HasForeignKey(r => r.VeterinerId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<Randevu>()
+            .HasOne(r => r.Hizmet)
+            .WithMany(h => h.Randevular)
+            .HasForeignKey(r => r.HizmetId)
             .OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<Kategori>().HasData(
@@ -58,6 +93,25 @@ public class VetKlinikContext : IdentityDbContext<UygulamaKullanici>
             new Veteriner { Id = 1, AdSoyad = "Dr. Ahmet Yılmaz", Uzmanlik = "Cerrahi ve Küçük Hayvan", Eposta = "ahmet.yilmaz@pativeteriner.com", CalismaSaatleri = "09:00 - 17:00", DeneyimYili = 9, BugunMusaitMi = true },
             new Veteriner { Id = 2, AdSoyad = "Dr. Zeynep Kaya", Uzmanlik = "Dahiliye ve Aşılama", Eposta = "zeynep.kaya@pativeteriner.com", CalismaSaatleri = "09:30 - 18:00", DeneyimYili = 6, BugunMusaitMi = true },
             new Veteriner { Id = 3, AdSoyad = "Dr. Murat Demir", Uzmanlik = "Dermatoloji ve Egzotik Hayvan", Eposta = "murat.demir@pativeteriner.com", CalismaSaatleri = "10:00 - 18:30", DeneyimYili = 5, BugunMusaitMi = false }
+        );
+
+        modelBuilder.Entity<VeterinerHizmet>().HasData(
+            new VeterinerHizmet { VeterinerId = 1, HizmetId = 1 },
+            new VeterinerHizmet { VeterinerId = 1, HizmetId = 3 },
+            new VeterinerHizmet { VeterinerId = 1, HizmetId = 4 },
+            new VeterinerHizmet { VeterinerId = 1, HizmetId = 10 },
+            new VeterinerHizmet { VeterinerId = 1, HizmetId = 11 },
+            new VeterinerHizmet { VeterinerId = 2, HizmetId = 1 },
+            new VeterinerHizmet { VeterinerId = 2, HizmetId = 2 },
+            new VeterinerHizmet { VeterinerId = 2, HizmetId = 6 },
+            new VeterinerHizmet { VeterinerId = 2, HizmetId = 7 },
+            new VeterinerHizmet { VeterinerId = 2, HizmetId = 8 },
+            new VeterinerHizmet { VeterinerId = 2, HizmetId = 9 },
+            new VeterinerHizmet { VeterinerId = 3, HizmetId = 1 },
+            new VeterinerHizmet { VeterinerId = 3, HizmetId = 2 },
+            new VeterinerHizmet { VeterinerId = 3, HizmetId = 4 },
+            new VeterinerHizmet { VeterinerId = 3, HizmetId = 5 },
+            new VeterinerHizmet { VeterinerId = 3, HizmetId = 6 }
         );
 
         modelBuilder.Entity<EvcilHayvan>().HasData(

@@ -38,4 +38,7 @@ public class VeterinerEkleViewModel
 
     [Display(Name = "Bugün randevu kabulüne müsait")]
     public bool BugunMusaitMi { get; set; }
+
+    [Display(Name = "Verebildiği Hizmetler")]
+public List<int> SeciliHizmetIdleri { get; set; } = new();
 }

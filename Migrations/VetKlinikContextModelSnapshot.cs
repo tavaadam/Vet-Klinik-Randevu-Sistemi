@@ -498,6 +498,54 @@ namespace VetKlinikRandevuSistemi.Migrations
                         });
                 });
 
+            modelBuilder.Entity("VetKlinikRandevuSistemi.Models.Randevu", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Durum")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("EvcilHayvanId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("HizmetId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("MuayeneNotu")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("RandevuTarihi")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SikayetNotu")
+                        .HasMaxLength(250)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SureDakika")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Ucret")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("VeterinerId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EvcilHayvanId");
+
+                    b.HasIndex("HizmetId");
+
+                    b.HasIndex("VeterinerId");
+
+                    b.ToTable("Randevular");
+                });
+
             modelBuilder.Entity("VetKlinikRandevuSistemi.Models.UygulamaKullanici", b =>
                 {
                     b.Property<string>("Id")
@@ -639,6 +687,103 @@ namespace VetKlinikRandevuSistemi.Migrations
                         });
                 });
 
+            modelBuilder.Entity("VetKlinikRandevuSistemi.Models.VeterinerHizmet", b =>
+                {
+                    b.Property<int>("VeterinerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("HizmetId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("VeterinerId", "HizmetId");
+
+                    b.HasIndex("HizmetId");
+
+                    b.ToTable("VeterinerHizmetler");
+
+                    b.HasData(
+                        new
+                        {
+                            VeterinerId = 1,
+                            HizmetId = 1
+                        },
+                        new
+                        {
+                            VeterinerId = 1,
+                            HizmetId = 3
+                        },
+                        new
+                        {
+                            VeterinerId = 1,
+                            HizmetId = 4
+                        },
+                        new
+                        {
+                            VeterinerId = 1,
+                            HizmetId = 10
+                        },
+                        new
+                        {
+                            VeterinerId = 1,
+                            HizmetId = 11
+                        },
+                        new
+                        {
+                            VeterinerId = 2,
+                            HizmetId = 1
+                        },
+                        new
+                        {
+                            VeterinerId = 2,
+                            HizmetId = 2
+                        },
+                        new
+                        {
+                            VeterinerId = 2,
+                            HizmetId = 6
+                        },
+                        new
+                        {
+                            VeterinerId = 2,
+                            HizmetId = 7
+                        },
+                        new
+                        {
+                            VeterinerId = 2,
+                            HizmetId = 8
+                        },
+                        new
+                        {
+                            VeterinerId = 2,
+                            HizmetId = 9
+                        },
+                        new
+                        {
+                            VeterinerId = 3,
+                            HizmetId = 1
+                        },
+                        new
+                        {
+                            VeterinerId = 3,
+                            HizmetId = 2
+                        },
+                        new
+                        {
+                            VeterinerId = 3,
+                            HizmetId = 4
+                        },
+                        new
+                        {
+                            VeterinerId = 3,
+                            HizmetId = 5
+                        },
+                        new
+                        {
+                            VeterinerId = 3,
+                            HizmetId = 6
+                        });
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -712,14 +857,76 @@ namespace VetKlinikRandevuSistemi.Migrations
                     b.Navigation("Kategori");
                 });
 
+            modelBuilder.Entity("VetKlinikRandevuSistemi.Models.Randevu", b =>
+                {
+                    b.HasOne("VetKlinikRandevuSistemi.Models.EvcilHayvan", "EvcilHayvan")
+                        .WithMany("Randevular")
+                        .HasForeignKey("EvcilHayvanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("VetKlinikRandevuSistemi.Models.Hizmet", "Hizmet")
+                        .WithMany("Randevular")
+                        .HasForeignKey("HizmetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("VetKlinikRandevuSistemi.Models.Veteriner", "Veteriner")
+                        .WithMany("Randevular")
+                        .HasForeignKey("VeterinerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EvcilHayvan");
+
+                    b.Navigation("Hizmet");
+
+                    b.Navigation("Veteriner");
+                });
+
+            modelBuilder.Entity("VetKlinikRandevuSistemi.Models.VeterinerHizmet", b =>
+                {
+                    b.HasOne("VetKlinikRandevuSistemi.Models.Hizmet", "Hizmet")
+                        .WithMany("VeterinerHizmetler")
+                        .HasForeignKey("HizmetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("VetKlinikRandevuSistemi.Models.Veteriner", "Veteriner")
+                        .WithMany("VeterinerHizmetler")
+                        .HasForeignKey("VeterinerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Hizmet");
+
+                    b.Navigation("Veteriner");
+                });
+
             modelBuilder.Entity("VetKlinikRandevuSistemi.Models.EvcilHayvan", b =>
                 {
                     b.Navigation("AsiKayitlari");
+
+                    b.Navigation("Randevular");
+                });
+
+            modelBuilder.Entity("VetKlinikRandevuSistemi.Models.Hizmet", b =>
+                {
+                    b.Navigation("Randevular");
+
+                    b.Navigation("VeterinerHizmetler");
                 });
 
             modelBuilder.Entity("VetKlinikRandevuSistemi.Models.Kategori", b =>
                 {
                     b.Navigation("Hizmetler");
+                });
+
+            modelBuilder.Entity("VetKlinikRandevuSistemi.Models.Veteriner", b =>
+                {
+                    b.Navigation("Randevular");
+
+                    b.Navigation("VeterinerHizmetler");
                 });
 #pragma warning restore 612, 618
         }
