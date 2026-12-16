@@ -21,7 +21,10 @@
     <div class="d-flex gap-2">
         <a asp-controller="Kategori" asp-action="Index" class="btn btn-outline-secondary">Kategoriler</a>
         <a asp-controller="Hizmet" asp-action="Istatistik" class="btn btn-outline-primary">Klinik İstatistikleri</a>
-        <a asp-controller="Hizmet" asp-action="Ekle" class="btn btn-success">+ Yeni Hizmet Ekle</a>
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-controller="Hizmet" asp-action="Ekle" class="btn btn-success">+ Yeni Hizmet Ekle</a>
+        }
     </div>
 </div>
 

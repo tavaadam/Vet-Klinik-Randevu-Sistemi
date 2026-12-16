@@ -1,72 +1,173 @@
 html {
-  font-size: 14px;
-  position: relative;
-  min-height: 100%;
-}
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
+    font-size: 15px;
+    min-height: 100%;
 }
 
 body {
-  margin-bottom: 60px;
+    margin-bottom: 50px;
 }
 
-/* Hafta 6: Form dogrulama hata stilleri */
+[data-bs-theme="light"] {
+    --bs-body-bg: #f6f8fa;
+}
+
+[data-bs-theme="dark"] {
+    --bs-body-bg: #11161d;
+    --bs-body-color: #e2e8f0;
+}
+
+.ust-menu {
+    background-color: var(--bs-body-bg);
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
+}
+
+[data-bs-theme="light"] .ust-menu {
+    background-color: #ffffff;
+}
+
+[data-bs-theme="dark"] .ust-menu {
+    background-color: #171e27;
+}
+
+.marka-baslik {
+    color: #0d9488 !important;
+    font-size: 1.25rem;
+    letter-spacing: -0.3px;
+    white-space: nowrap;
+}
+
+[data-bs-theme="dark"] .marka-baslik {
+    color: #2dd4bf !important;
+}
+
+.menu-link {
+    white-space: nowrap;
+    font-weight: 500;
+    border-radius: 999px;
+    padding: 0.38rem 0.85rem !important;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+    .menu-link:hover {
+        background-color: rgba(13, 148, 136, 0.12);
+        color: #0d9488 !important;
+    }
+
+[data-bs-theme="dark"] .menu-link:hover {
+    background-color: rgba(45, 212, 191, 0.15);
+    color: #2dd4bf !important;
+}
+
+.menu-admin {
+    color: #0d9488 !important;
+    font-weight: 600;
+}
+
+[data-bs-theme="dark"] .menu-admin {
+    color: #2dd4bf !important;
+}
+
+.tema-buton {
+    white-space: nowrap;
+    border-radius: 999px;
+    padding: 0.32rem 0.85rem;
+    font-weight: 500;
+    border: 1px solid var(--bs-border-color);
+    background-color: var(--bs-tertiary-bg);
+    color: var(--bs-body-color);
+}
+
+    .tema-buton:hover {
+        border-color: #0d9488;
+        color: #0d9488;
+    }
+
+[data-bs-theme="dark"] .tema-buton:hover {
+    border-color: #2dd4bf;
+    color: #2dd4bf;
+}
+
+.kullanici-etiket {
+    font-size: 0.875rem;
+    padding: 0.28rem 0.75rem;
+    border-radius: 999px;
+    background-color: var(--bs-tertiary-bg);
+    border: 1px solid var(--bs-border-color);
+    white-space: nowrap;
+}
+
+.klinik-hero {
+    border-radius: 1rem;
+    padding: 2rem;
+    border: 1px solid rgba(13, 148, 136, 0.25);
+    background: linear-gradient(135deg, rgba(13, 148, 136, 0.10), rgba(14, 116, 144, 0.04));
+}
+
+.klinik-kart {
+    border-radius: 0.75rem;
+    transition: transform 0.15s ease;
+}
+
+    .klinik-kart:hover {
+        transform: translateY(-2px);
+    }
+
+.kategori-rozet {
+    background-color: rgba(13, 148, 136, 0.14);
+    color: #0f766e;
+    font-weight: 600;
+}
+
+[data-bs-theme="dark"] .kategori-rozet {
+    background-color: rgba(45, 212, 191, 0.16);
+    color: #5eead4;
+}
+
+[data-bs-theme="dark"] .card,
+[data-bs-theme="dark"] .card-header,
+[data-bs-theme="dark"] .list-group-item,
+[data-bs-theme="dark"] .bg-white,
+[data-bs-theme="dark"] .bg-light {
+    background-color: #171e27 !important;
+    color: #e2e8f0 !important;
+    border-color: #2a3442 !important;
+}
+
+[data-bs-theme="dark"] .table {
+    --bs-table-bg: #171e27;
+    --bs-table-color: #e2e8f0;
+    --bs-table-border-color: #2a3442;
+    --bs-table-hover-bg: #1f2937;
+    --bs-table-hover-color: #ffffff;
+}
+
+[data-bs-theme="dark"] .table-light {
+    --bs-table-bg: #202a36;
+    --bs-table-color: #f1f5f9;
+    --bs-table-border-color: #2f3b4c;
+}
+
+[data-bs-theme="light"] .btn-outline-warning {
+    color: #b45309;
+    border-color: #d97706;
+}
+
+    [data-bs-theme="light"] .btn-outline-warning:hover {
+        background-color: #d97706;
+        color: #ffffff;
+    }
+
 .input-validation-error {
-  border-color: #dc3545 !important;
-  background-color: #fff8f8;
+    border-color: #dc3545 !important;
 }
 
 .field-validation-error {
-  color: #dc3545;
-  font-size: 0.875rem;
+    color: #dc3545;
+    font-size: 0.85rem;
 }
 
 .field-validation-valid,
 .validation-summary-valid {
-  display: none;
-}
-
-.validation-summary-errors ul {
-  margin-bottom: 0;
-  padding-left: 1.2rem;
-}
-
-/* Hafta 7: Cookie tabanli koyu tema tercihi */
-body.tema-koyu {
-  background-color: #181a1b;
-  color: #e8e6e3;
-}
-
-body.tema-koyu .navbar,
-body.tema-koyu .card,
-body.tema-koyu .card-header,
-body.tema-koyu .list-group-item,
-body.tema-koyu .table,
-body.tema-koyu .bg-white,
-body.tema-koyu .bg-light {
-  background-color: #232629 !important;
-  color: #e8e6e3 !important;
-  border-color: #3a3f44 !important;
-}
-
-body.tema-koyu .nav-link,
-body.tema-koyu .navbar-brand,
-body.tema-koyu .text-dark {
-  color: #e8e6e3 !important;
-}
-
-body.tema-koyu .text-muted,
-body.tema-koyu .text-secondary {
-  color: #b0b6bc !important;
-}
-
-body.tema-koyu .form-control,
-body.tema-koyu .form-select {
-  background-color: #1e2124;
-  color: #e8e6e3;
-  border-color: #454b50;
+    display: none;
 }

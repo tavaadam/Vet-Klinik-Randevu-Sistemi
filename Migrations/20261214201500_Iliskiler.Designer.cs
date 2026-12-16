@@ -157,7 +157,6 @@ namespace VetKlinikRandevuSistemi.Migrations
                             Kilo = 0.1m,
                             KlinikOnayliMi = false,
                             SahipAdSoyad = "Elif Şahin",
-                            SahipTelefon = null,
                             Tur = "Kuş"
                         },
                         new

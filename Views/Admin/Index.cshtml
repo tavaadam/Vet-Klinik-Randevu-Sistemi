@@ -1,0 +1,85 @@
+@model List<(string AdSoyad, string Eposta, string Roller)>
+    @{
+        ViewData["Title"] = "Yönetim Paneli";
+        var bekleyenler = ViewBag.BekleyenHayvanlar as List<EvcilHayvan> ?? new();
+    }
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <h2 class="mb-0">Klinik Yönetim Paneli</h2>
+            <small class="text-muted">Sistem özeti, kullanýcý rolleri ve onay bekleyen hasta kayýtlarý</small>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-controller="Hizmet" asp-action="Ekle" class="btn btn-primary btn-sm">+ Yeni Hizmet</a>
+            <a asp-controller="Veteriner" asp-action="Ekle" class="btn btn-success btn-sm">+ Yeni Hekim</a>
+            <a asp-controller="Hizmet" asp-action="Istatistik" class="btn btn-outline-secondary btn-sm">Ýstatistikler</a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card shadow-sm"><div class="card-body"><small class="text-muted">Hizmet Sayýsý</small><h3 class="mb-0">@ViewBag.HizmetSayisi</h3></div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm"><div class="card-body"><small class="text-muted">Veteriner Hekim</small><h3 class="mb-0">@ViewBag.VeterinerSayisi</h3></div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm"><div class="card-body"><small class="text-muted">Kayýtlý Hasta</small><h3 class="mb-0">@ViewBag.HayvanSayisi</h3></div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm"><div class="card-body"><small class="text-muted">Kayýtlý Kullanýcý</small><h3 class="mb-0">@Model.Count</h3></div></div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card shadow-sm h-100">
+                <div class="card-header"><h5 class="mb-0">Onay Bekleyen Hasta Kayýtlarý</h5></div>
+                <div class="card-body">
+                    @if (bekleyenler.Count == 0)
+                    {
+                        <p class="text-muted mb-0">Onay bekleyen kayýt bulunmuyor.</p>
+                    }
+                    else
+                    {
+                        <ul class="list-group list-group-flush">
+                            @foreach (var h in bekleyenler)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                    <span><strong>@h.Ad</strong> (@h.Tur - @h.SahipAdSoyad)</span>
+                                    <a asp-controller="EvcilHayvan" asp-action="Detay" asp-route-id="@h.Id" class="btn btn-sm btn-outline-primary">Ýncele</a>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card shadow-sm h-100">
+                <div class="card-header"><h5 class="mb-0">Kayýtlý Kullanýcýlar ve Rolleri</h5></div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Ad Soyad</th>
+                                <th>E-posta</th>
+                                <th>Rol</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var k in Model)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@k.AdSoyad</td>
+                                    <td>@k.Eposta</td>
+                                    <td><span class="badge bg-secondary">@k.Roller</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>

@@ -26,6 +26,8 @@ public class EvcilHayvan
     [MaxLength(15)]
     public string? SahipTelefon { get; set; }
 
+    public string? SahipKullaniciId { get; set; }
+
     public bool KlinikOnayliMi { get; set; }
 
     public List<AsiKaydi> AsiKayitlari { get; set; } = new();

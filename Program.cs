@@ -1,35 +1,81 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using VetKlinikRandevuSistemi.Data;
+using VetKlinikRandevuSistemi.Models;
 using VetKlinikRandevuSistemi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<VetKlinikContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("VetKlinik")));
+    options.UseSqlite(builder.Configuration.GetConnectionString("VetKlinik"))
+           .ConfigureWarnings(uyari => uyari.Ignore(RelationalEventId.PendingModelChangesWarning)));
+
+builder.Services.AddIdentity<UygulamaKullanici, IdentityRole>(ayar =>
+{
+    ayar.Password.RequiredLength = 3;
+    ayar.Password.RequireDigit = false;
+    ayar.Password.RequireLowercase = false;
+    ayar.Password.RequireUppercase = false;
+    ayar.Password.RequireNonAlphanumeric = false;
+    ayar.User.RequireUniqueEmail = true;
+})
+.AddEntityFrameworkStores<VetKlinikContext>();
+
+builder.Services.ConfigureApplicationCookie(ayar =>
+{
+    ayar.LoginPath = "/Hesap/Giris";
+    ayar.AccessDeniedPath = "/Hesap/Yetkisiz";
+});
 
 builder.Services.AddScoped<IHizmetServisi, HizmetServisi>();
 builder.Services.AddScoped<IVeterinerServisi, VeterinerServisi>();
 builder.Services.AddScoped<IEvcilHayvanServisi, EvcilHayvanServisi>();
 builder.Services.AddScoped<IAsiKaydiServisi, AsiKaydiServisi>();
 
-builder.Services.AddDistributedMemoryCache();
-builder.Services.AddSession(options =>
-{
-    options.IdleTimeout = TimeSpan.FromMinutes(20);
-    options.Cookie.HttpOnly = true;
-    options.Cookie.IsEssential = true;
-    options.Cookie.SameSite = SameSiteMode.Lax;
-});
-
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
-    var db = scope.ServiceProvider.GetRequiredService<VetKlinikContext>();
+    var servisler = scope.ServiceProvider;
+    var db = servisler.GetRequiredService<VetKlinikContext>();
+    var rolYoneticisi = servisler.GetRequiredService<RoleManager<IdentityRole>>();
+    var kullaniciYoneticisi = servisler.GetRequiredService<UserManager<UygulamaKullanici>>();
+
     await db.Database.MigrateAsync();
+
+    string[] roller = { "Admin", "Veteriner", "Uye" };
+    foreach (var rol in roller)
+    {
+        if (!await rolYoneticisi.RoleExistsAsync(rol))
+            await rolYoneticisi.CreateAsync(new IdentityRole(rol));
+    }
+
+    async Task<UygulamaKullanici> HesapOlustur(string eposta, string sifre, string adSoyad, string rol)
+    {
+        var mevcut = await kullaniciYoneticisi.FindByEmailAsync(eposta);
+        if (mevcut != null) return mevcut;
+
+        var yeni = new UygulamaKullanici { UserName = eposta, Email = eposta, AdSoyad = adSoyad };
+        if ((await kullaniciYoneticisi.CreateAsync(yeni, sifre)).Succeeded)
+            await kullaniciYoneticisi.AddToRoleAsync(yeni, rol);
+        return yeni;
+    }
+
+    await HesapOlustur("b241200005@sakarya.edu.tr", "sau", "Ömer Faruk Arda", "Admin");
+    await HesapOlustur("ahmet.yilmaz@pativeteriner.com", "vet123", "Dr. Ahmet Yılmaz", "Veteriner");
+    var ornekUye = await HesapOlustur("ayse.demir@ornek.com", "uye123", "Ayşe Demir", "Uye");
+
+    var ayseninHayvanlari = await db.EvcilHayvanlar
+        .Where(h => h.SahipAdSoyad == "Ayşe Demir" && h.SahipKullaniciId == null)
+        .ToListAsync();
+    foreach (var hayvan in ayseninHayvanlari)
+        hayvan.SahipKullaniciId = ornekUye.Id;
+
+    await db.SaveChangesAsync();
 }
 
 if (!app.Environment.IsDevelopment())
@@ -37,13 +83,6 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
-
-app.Use(async (context, next) =>
-{
-    Console.WriteLine($"-> {context.Request.Method} {context.Request.Path}{context.Request.QueryString}");
-    await next();
-    Console.WriteLine($"<- {context.Response.StatusCode}");
-});
 
 app.UseHttpsRedirection();
 
@@ -57,9 +96,8 @@ app.UseRequestLocalization(new RequestLocalizationOptions
 
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
-
-app.UseSession();
 
 app.MapStaticAssets();
 

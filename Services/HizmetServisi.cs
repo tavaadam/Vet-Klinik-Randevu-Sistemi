@@ -124,63 +124,6 @@ public class HizmetServisi : IHizmetServisi
         return vm;
     }
 
-    public async Task<SorguKarsilastirmaViewModel> SorguKarsilastirAsync(bool duzelt)
-    {
-        var satirlar = new List<HizmetKategoriSatiriViewModel>();
-
-        if (duzelt)
-        {
-            // Include ile tek INNER JOIN sorgusunda hem hizmetler hem kategorileri gelir
-            var hizmetler = await _db.Hizmetler
-                .Include(h => h.Kategori)
-                .OrderBy(h => h.Id)
-                .ToListAsync();
-
-            foreach (var h in hizmetler)
-            {
-                satirlar.Add(new HizmetKategoriSatiriViewModel
-                {
-                    HizmetId = h.Id,
-                    HizmetAdi = h.Ad,
-                    KategoriAdi = h.Kategori?.Ad ?? "-",
-                    Ucret = h.Ucret
-                });
-            }
-
-            return new SorguKarsilastirmaViewModel
-            {
-                DuzeltildiMi = true,
-                ToplamSqlSorguSayisi = 1,
-                Satirlar = satirlar
-            };
-        }
-
-        // N+1 ornegi: 1 sorgu hizmetler icin, her hizmet icin dongude 1'er kategori sorgusu (1 + N)
-        var liste = await _db.Hizmetler.OrderBy(h => h.Id).ToListAsync();
-        foreach (var h in liste)
-        {
-            var kategoriAdi = await _db.Kategoriler
-                .Where(k => k.Id == h.KategoriId)
-                .Select(k => k.Ad)
-                .FirstAsync();
-
-            satirlar.Add(new HizmetKategoriSatiriViewModel
-            {
-                HizmetId = h.Id,
-                HizmetAdi = h.Ad,
-                KategoriAdi = kategoriAdi,
-                Ucret = h.Ucret
-            });
-        }
-
-        return new SorguKarsilastirmaViewModel
-        {
-            DuzeltildiMi = false,
-            ToplamSqlSorguSayisi = 1 + liste.Count,
-            Satirlar = satirlar
-        };
-    }
-
     public async Task EkleAsync(Hizmet yeniHizmet)
     {
         _db.Hizmetler.Add(yeniHizmet);

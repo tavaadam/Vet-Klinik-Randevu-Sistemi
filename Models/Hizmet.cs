@@ -24,6 +24,5 @@ public class Hizmet
 
     public bool AktifMi { get; set; } = true;
 
-    [NotMapped]
-    public bool PlanlamadaSeciliMi { get; set; }
+    
 }

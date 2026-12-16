@@ -1,9 +1,10 @@
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using VetKlinikRandevuSistemi.Models;
 
 namespace VetKlinikRandevuSistemi.Data;
 
-public class VetKlinikContext : DbContext
+public class VetKlinikContext : IdentityDbContext<UygulamaKullanici>
 {
     public VetKlinikContext(DbContextOptions<VetKlinikContext> options)
         : base(options)
@@ -18,6 +19,8 @@ public class VetKlinikContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
+
         modelBuilder.Entity<Hizmet>()
             .HasOne(h => h.Kategori)
             .WithMany(k => k.Hizmetler)
@@ -60,7 +63,7 @@ public class VetKlinikContext : DbContext
         modelBuilder.Entity<EvcilHayvan>().HasData(
             new EvcilHayvan { Id = 1, Ad = "Pamuk", Tur = "Kedi", Irk = "Tekir", DogumTarihi = new DateTime(2023, 4, 15), Kilo = 4.2m, SahipAdSoyad = "Ayşe Demir", SahipTelefon = "05321234567", KlinikOnayliMi = true },
             new EvcilHayvan { Id = 2, Ad = "Karabaş", Tur = "Köpek", Irk = "Golden Retriever", DogumTarihi = new DateTime(2021, 9, 10), Kilo = 28.5m, SahipAdSoyad = "Mehmet Çelik", SahipTelefon = "05439876543", KlinikOnayliMi = true },
-            new EvcilHayvan { Id = 3, Ad = "Limon", Tur = "Kuş", Irk = "Muhabbet Kuşu", DogumTarihi = new DateTime(2024, 2, 20), Kilo = 0.1m, SahipAdSoyad = "Elif Şahin", SahipTelefon = null, KlinikOnayliMi = false },
+            new EvcilHayvan { Id = 3, Ad = "Limon", Tur = "Kuş", Irk = "Muhabbet Kuşu", DogumTarihi = new DateTime(2024, 2, 20), Kilo = 0.1m, SahipAdSoyad = "Elif Şahin", KlinikOnayliMi = false },
             new EvcilHayvan { Id = 4, Ad = "Duman", Tur = "Kedi", Irk = "British Shorthair", DogumTarihi = new DateTime(2022, 11, 5), Kilo = 5.4m, SahipAdSoyad = "Ayşe Demir", SahipTelefon = "05321234567", KlinikOnayliMi = true },
             new EvcilHayvan { Id = 5, Ad = "Tarçın", Tur = "Köpek", Irk = "Cocker", DogumTarihi = new DateTime(2023, 1, 25), Kilo = 13.8m, SahipAdSoyad = "Caner Aydın", SahipTelefon = "05551112233", KlinikOnayliMi = true }
         );

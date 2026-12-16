@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -7,10 +9,10 @@ using VetKlinikRandevuSistemi.Services;
 
 namespace VetKlinikRandevuSistemi.Controllers;
 
+[Authorize]
 public class EvcilHayvanController : Controller
 {
     private static readonly string[] Turler = { "Kedi", "Köpek", "Kuş", "Kemirgen", "Diğer" };
-
     private readonly IEvcilHayvanServisi _evcilHayvanServisi;
 
     public EvcilHayvanController(IEvcilHayvanServisi evcilHayvanServisi)
@@ -18,15 +20,24 @@ public class EvcilHayvanController : Controller
         _evcilHayvanServisi = evcilHayvanServisi;
     }
 
+    private bool PersonelMi() => User.IsInRole("Admin") || User.IsInRole("Veteriner");
+    private string? AktifKullaniciId() => User.FindFirstValue(ClaimTypes.NameIdentifier);
+    private bool ErisimYetkisiVarMi(EvcilHayvan hayvan) =>
+        PersonelMi() || hayvan.SahipKullaniciId == AktifKullaniciId();
+
     [HttpGet]
     public async Task<IActionResult> Index([FromQuery] string? tur, [FromQuery] string? kelime, [FromQuery] string? sirala)
     {
         IQueryable<EvcilHayvan> sorgu = _evcilHayvanServisi.Sorgula();
 
-        if (!string.IsNullOrWhiteSpace(tur))
+        if (!PersonelMi())
         {
-            sorgu = sorgu.Where(h => h.Tur == tur);
+            var kullaniciId = AktifKullaniciId();
+            sorgu = sorgu.Where(h => h.SahipKullaniciId == kullaniciId);
         }
+
+        if (!string.IsNullOrWhiteSpace(tur))
+            sorgu = sorgu.Where(h => h.Tur == tur);
 
         if (!string.IsNullOrWhiteSpace(kelime))
         {
@@ -41,53 +52,35 @@ public class EvcilHayvanController : Controller
             _ => sorgu.OrderBy(h => h.Ad)
         };
 
-        var onayBekleyenSayisi = await sorgu.CountAsync(h => !h.KlinikOnayliMi);
-        var liste = await sorgu.ToListAsync();
-
+        ViewBag.OnayBekleyenSayisi = await sorgu.CountAsync(h => !h.KlinikOnayliMi);
         ViewBag.TurListesi = new SelectList(Turler, tur);
         ViewData["ArananKelime"] = kelime;
         ViewData["SeciliSirala"] = sirala;
-        ViewBag.OnayBekleyenSayisi = onayBekleyenSayisi;
 
-        return View(liste);
+        return View(await sorgu.ToListAsync());
     }
 
     [HttpGet]
     public async Task<IActionResult> Detay([FromRoute] int? id)
     {
-        if (id == null || id <= 0)
-        {
-            return NotFound();
-        }
+        if (id == null || id <= 0) return NotFound();
 
         var hayvan = await _evcilHayvanServisi.IdIleGetirAsync(id.Value);
-        if (hayvan == null)
-        {
-            return NotFound();
-        }
+        if (hayvan == null) return NotFound();
+        if (!ErisimYetkisiVarMi(hayvan)) return Forbid();
 
-        ViewData["IstekMetodu"] = Request.Method;
-        ViewData["AktifRol"] = HttpContext.Session.GetString("AktifRol") ?? "Uye";
         return View(hayvan);
     }
 
+    [Authorize(Roles = "Admin,Veteriner")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Onayla(int id)
     {
-        var aktifRol = HttpContext.Session.GetString("AktifRol") ?? "Uye";
-        if (aktifRol != "Veteriner")
-        {
-            TempData["UyariMesaji"] = "Hasta kaydını onaylamak için oturum rolünüzün 'Veteriner' olması gerekir.";
-            return RedirectToAction(nameof(Detay), new { id });
-        }
-
         if (!await _evcilHayvanServisi.KlinikOnaylaAsync(id))
-        {
             return NotFound();
-        }
 
-        TempData["BasariMesaji"] = "Evcil hayvan kaydı klinik tarafından onaylandı.";
+        TempData["BasariMesaji"] = "Evcil hayvan kaydı onaylandı.";
         return RedirectToAction(nameof(Detay), new { id });
     }
 
@@ -102,22 +95,6 @@ public class EvcilHayvanController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Ekle(EvcilHayvanEkleViewModel girdi)
     {
-        if (!string.IsNullOrWhiteSpace(girdi.Ad) && !string.IsNullOrWhiteSpace(girdi.SahipAdSoyad))
-        {
-            var mevcutKayitlar = await _evcilHayvanServisi.Sorgula()
-                .Select(h => new { h.Ad, h.SahipAdSoyad })
-                .ToListAsync();
-
-            var mukerrerKayit = mevcutKayitlar.Any(h =>
-                string.Equals(h.Ad, girdi.Ad.Trim(), StringComparison.CurrentCultureIgnoreCase) &&
-                string.Equals(h.SahipAdSoyad, girdi.SahipAdSoyad.Trim(), StringComparison.CurrentCultureIgnoreCase));
-
-            if (mukerrerKayit)
-            {
-                ModelState.AddModelError(string.Empty, "Bu hayvan sahibine ait aynı isimde bir evcil hayvan kaydı zaten mevcuttur.");
-            }
-        }
-
         if (!ModelState.IsValid)
         {
             ViewBag.TurListesi = new SelectList(Turler, girdi.Tur);
@@ -133,32 +110,27 @@ public class EvcilHayvanController : Controller
             Kilo = girdi.Kilo!.Value,
             SahipAdSoyad = girdi.SahipAdSoyad!.Trim(),
             SahipTelefon = string.IsNullOrWhiteSpace(girdi.SahipTelefon) ? null : girdi.SahipTelefon.Trim(),
-            KlinikOnayliMi = false
+            SahipKullaniciId = PersonelMi() ? null : AktifKullaniciId(),
+            KlinikOnayliMi = PersonelMi()
         };
 
         await _evcilHayvanServisi.EkleAsync(yeniHayvan);
-
-        TempData["BasariMesaji"] = $"'{yeniHayvan.Ad}' isimli evcil hayvan kaydı veritabanına eklendi.";
-        TempData["SonEklenenHayvan"] = yeniHayvan.Ad;
-
+        TempData["BasariMesaji"] = $"'{yeniHayvan.Ad}' kaydı oluşturuldu.";
         return RedirectToAction(nameof(Index));
     }
 
     [HttpGet]
     public async Task<IActionResult> Duzenle(int? id)
     {
-        if (id == null || id <= 0)
-        {
-            return NotFound();
-        }
+        if (id == null || id <= 0) return NotFound();
 
         var hayvan = await _evcilHayvanServisi.IdIleGetirAsync(id.Value);
-        if (hayvan == null)
-        {
-            return NotFound();
-        }
+        if (hayvan == null) return NotFound();
+        if (!ErisimYetkisiVarMi(hayvan)) return Forbid();
 
-        var vm = new EvcilHayvanEkleViewModel
+        ViewData["EvcilHayvanId"] = hayvan.Id;
+        ViewBag.TurListesi = new SelectList(Turler, hayvan.Tur);
+        return View(new EvcilHayvanEkleViewModel
         {
             Ad = hayvan.Ad,
             Tur = hayvan.Tur,
@@ -167,38 +139,16 @@ public class EvcilHayvanController : Controller
             Kilo = hayvan.Kilo,
             SahipAdSoyad = hayvan.SahipAdSoyad,
             SahipTelefon = hayvan.SahipTelefon
-        };
-
-        ViewData["EvcilHayvanId"] = hayvan.Id;
-        ViewBag.TurListesi = new SelectList(Turler, hayvan.Tur);
-        return View(vm);
+        });
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Duzenle(int id, EvcilHayvanEkleViewModel girdi)
     {
-        if (await _evcilHayvanServisi.IdIleGetirAsync(id) == null)
-        {
-            return NotFound();
-        }
-
-        if (!string.IsNullOrWhiteSpace(girdi.Ad) && !string.IsNullOrWhiteSpace(girdi.SahipAdSoyad))
-        {
-            var digerKayitlar = await _evcilHayvanServisi.Sorgula()
-                .Where(h => h.Id != id)
-                .Select(h => new { h.Ad, h.SahipAdSoyad })
-                .ToListAsync();
-
-            var mukerrerKayit = digerKayitlar.Any(h =>
-                string.Equals(h.Ad, girdi.Ad.Trim(), StringComparison.CurrentCultureIgnoreCase) &&
-                string.Equals(h.SahipAdSoyad, girdi.SahipAdSoyad.Trim(), StringComparison.CurrentCultureIgnoreCase));
-
-            if (mukerrerKayit)
-            {
-                ModelState.AddModelError(string.Empty, "Bu hayvan sahibine ait aynı isimde başka bir evcil hayvan kaydı zaten mevcuttur.");
-            }
-        }
+        var mevcut = await _evcilHayvanServisi.IdIleGetirAsync(id);
+        if (mevcut == null) return NotFound();
+        if (!ErisimYetkisiVarMi(mevcut)) return Forbid();
 
         if (!ModelState.IsValid)
         {
@@ -208,24 +158,18 @@ public class EvcilHayvanController : Controller
         }
 
         await _evcilHayvanServisi.GuncelleAsync(id, girdi);
-
-        TempData["BasariMesaji"] = $"'{girdi.Ad!.Trim()}' hasta kartı güncellendi.";
+        TempData["BasariMesaji"] = $"'{girdi.Ad!.Trim()}' bilgileri güncellendi.";
         return RedirectToAction(nameof(Detay), new { id });
     }
 
     [HttpGet]
     public async Task<IActionResult> Sil(int? id)
     {
-        if (id == null || id <= 0)
-        {
-            return NotFound();
-        }
+        if (id == null || id <= 0) return NotFound();
 
         var hayvan = await _evcilHayvanServisi.IdIleGetirAsync(id.Value);
-        if (hayvan == null)
-        {
-            return NotFound();
-        }
+        if (hayvan == null) return NotFound();
+        if (!ErisimYetkisiVarMi(hayvan)) return Forbid();
 
         return View(hayvan);
     }
@@ -235,15 +179,11 @@ public class EvcilHayvanController : Controller
     public async Task<IActionResult> SilOnay(int id)
     {
         var hayvan = await _evcilHayvanServisi.IdIleGetirAsync(id);
-        if (hayvan == null)
-        {
-            return NotFound();
-        }
+        if (hayvan == null) return NotFound();
+        if (!ErisimYetkisiVarMi(hayvan)) return Forbid();
 
-        var silinenAd = hayvan.Ad;
         await _evcilHayvanServisi.SilAsync(id);
-
-        TempData["BasariMesaji"] = $"'{silinenAd}' ve ilişkili aşı kayıtları veritabanından silindi.";
+        TempData["BasariMesaji"] = $"'{hayvan.Ad}' kaydı silindi.";
         return RedirectToAction(nameof(Index));
     }
 }

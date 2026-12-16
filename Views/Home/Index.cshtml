@@ -1,24 +1,24 @@
 @model List<Hizmet>
-@{
-    ViewData["Title"] = "Ana Sayfa";
-}
-
-<div class="p-4 mb-4 bg-light rounded-3 border">
-    <div class="container-fluid py-2">
-        <h1 class="display-6 fw-bold">Veteriner Kliniği Randevu ve Hasta Takip Sistemi</h1>
-        <p class="col-md-9 fs-6 text-muted mt-2">
-            Evcil hayvanlarınızın muayene, aşı takibi ve randevu işlemleri için sistemimize hoş geldiniz.
-        </p>
-        <a asp-controller="Hizmet" asp-action="Index" class="btn btn-primary me-2">Tüm Hizmetler</a>
-        <a asp-controller="Veteriner" asp-action="Index" class="btn btn-outline-secondary me-2">Hekimlerimiz</a>
-        <a asp-controller="EvcilHayvan" asp-action="Ekle" class="btn btn-outline-success">Yeni Hasta Kaydı</a>
-    </div>
-</div>
-
-<h4 class="mb-3">Öne Çıkan Klinik Hizmetlerimiz</h4>
-<div class="row">
-    @foreach (var hizmet in Model)
-    {
-        <partial name="_HizmetKart" model="hizmet" />
+    @{
+        ViewData["Title"] = "Ana Sayfa";
     }
-</div>
+
+    <div class="klinik-hero mb-4">
+        <h1 class="display-6 fw-bold mb-2">Veteriner Kliniği Randevu ve Hasta Takip Sistemi</h1>
+        <p class="col-md-9 fs-6 text-muted mb-4">
+            Evcil hayvanlarınızın muayene, koruyucu aşı takibi ve klinik işlemleri için tüm süreçleri tek yerden yönetebilirsiniz.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="Hizmet" asp-action="Index" class="btn btn-primary px-4 rounded-pill">Tüm Hizmetler</a>
+            <a asp-controller="Veteriner" asp-action="Index" class="btn btn-outline-primary px-4 rounded-pill">Hekim Kadromuz</a>
+            <a asp-controller="EvcilHayvan" asp-action="Ekle" class="btn btn-success px-4 rounded-pill">+ Hasta Kaydı Oluştur</a>
+        </div>
+    </div>
+
+    <h4 class="mb-3">Öne Çıkan Klinik Hizmetlerimiz</h4>
+    <div class="row">
+        @foreach (var hizmet in Model)
+        {
+            <partial name="_HizmetKart" model="hizmet" />
+        }
+    </div>

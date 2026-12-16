@@ -13,7 +13,6 @@ public interface IHizmetServisi
     Task<Hizmet?> IdIleGetirAsync(int id);
     Task<int> ToplamSayiGetirAsync();
     Task<KlinikIstatistikViewModel> IstatistikGetirAsync();
-    Task<SorguKarsilastirmaViewModel> SorguKarsilastirAsync(bool duzelt);
     Task EkleAsync(Hizmet yeniHizmet);
     Task<bool> GuncelleAsync(int id, HizmetEkleViewModel girdi);
     Task<bool> SilAsync(int id);

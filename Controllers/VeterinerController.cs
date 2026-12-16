@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VetKlinikRandevuSistemi.Models;
@@ -19,7 +20,6 @@ public class VeterinerController : Controller
     public async Task<IActionResult> Index([FromQuery] string? sirala)
     {
         IQueryable<Veteriner> sorgu = _veterinerServisi.Sorgula();
-
         sorgu = sirala switch
         {
             "deneyim" => sorgu.OrderByDescending(v => v.DeneyimYili).ThenBy(v => v.AdSoyad),
@@ -33,16 +33,10 @@ public class VeterinerController : Controller
     [HttpGet]
     public async Task<IActionResult> Detay(int? id)
     {
-        if (id == null || id <= 0)
-        {
-            return NotFound();
-        }
+        if (id == null || id <= 0) return NotFound();
 
         var hekim = await _veterinerServisi.IdIleGetirAsync(id.Value);
-        if (hekim == null)
-        {
-            return NotFound();
-        }
+        if (hekim == null) return NotFound();
 
         return View(hekim);
     }
@@ -51,12 +45,10 @@ public class VeterinerController : Controller
     public async Task<IActionResult> Ara([FromQuery] string? uzmanlik)
     {
         ViewData["ArananUzmanlik"] = uzmanlik;
-
         var hekimler = await _veterinerServisi.HepsiniGetirAsync();
+
         if (string.IsNullOrWhiteSpace(uzmanlik))
-        {
             return View(hekimler);
-        }
 
         var sonuclar = hekimler
             .Where(v => v.Uzmanlik.Contains(uzmanlik.Trim(), StringComparison.CurrentCultureIgnoreCase))
@@ -66,38 +58,32 @@ public class VeterinerController : Controller
         return View(sonuclar);
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpGet]
     public IActionResult Ekle()
     {
-        var varsayilanModel = new VeterinerEkleViewModel
+        return View(new VeterinerEkleViewModel
         {
             CalismaSaatleri = "09:00 - 17:30",
             DeneyimYili = 1,
             BugunMusaitMi = true
-        };
-        return View(varsayilanModel);
+        });
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Ekle(VeterinerEkleViewModel girdi)
     {
         if (!string.IsNullOrWhiteSpace(girdi.Eposta))
         {
-            var arananEposta = girdi.Eposta.Trim().ToLowerInvariant();
-            var epostaVar = await _veterinerServisi.Sorgula()
-                .AnyAsync(v => v.Eposta.ToLower() == arananEposta);
-
-            if (epostaVar)
-            {
-                ModelState.AddModelError(nameof(VeterinerEkleViewModel.Eposta), "Bu e-posta adresiyle kayıtlı bir veteriner hekim zaten bulunmaktadır.");
-            }
+            var aranan = girdi.Eposta.Trim().ToLowerInvariant();
+            if (await _veterinerServisi.Sorgula().AnyAsync(v => v.Eposta.ToLower() == aranan))
+                ModelState.AddModelError(nameof(VeterinerEkleViewModel.Eposta), "Bu e-posta ile kayıtlı bir hekim zaten var.");
         }
 
         if (!ModelState.IsValid)
-        {
             return View(girdi);
-        }
 
         var yeniHekim = new Veteriner
         {
@@ -110,26 +96,21 @@ public class VeterinerController : Controller
         };
 
         await _veterinerServisi.EkleAsync(yeniHekim);
-
         TempData["BasariMesaji"] = $"{yeniHekim.AdSoyad} hekim kadrosuna eklendi.";
         return RedirectToAction(nameof(Index));
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpGet]
     public async Task<IActionResult> Duzenle(int? id)
     {
-        if (id == null || id <= 0)
-        {
-            return NotFound();
-        }
+        if (id == null || id <= 0) return NotFound();
 
         var hekim = await _veterinerServisi.IdIleGetirAsync(id.Value);
-        if (hekim == null)
-        {
-            return NotFound();
-        }
+        if (hekim == null) return NotFound();
 
-        var vm = new VeterinerEkleViewModel
+        ViewData["VeterinerId"] = hekim.Id;
+        return View(new VeterinerEkleViewModel
         {
             AdSoyad = hekim.AdSoyad,
             Uzmanlik = hekim.Uzmanlik,
@@ -138,32 +119,15 @@ public class VeterinerController : Controller
             CalismaSaatleri = hekim.CalismaSaatleri,
             DeneyimYili = hekim.DeneyimYili,
             BugunMusaitMi = hekim.BugunMusaitMi
-        };
-
-        ViewData["VeterinerId"] = hekim.Id;
-        return View(vm);
+        });
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Duzenle(int id, VeterinerEkleViewModel girdi)
     {
-        if (await _veterinerServisi.IdIleGetirAsync(id) == null)
-        {
-            return NotFound();
-        }
-
-        if (!string.IsNullOrWhiteSpace(girdi.Eposta))
-        {
-            var arananEposta = girdi.Eposta.Trim().ToLowerInvariant();
-            var epostaVar = await _veterinerServisi.Sorgula()
-                .AnyAsync(v => v.Id != id && v.Eposta.ToLower() == arananEposta);
-
-            if (epostaVar)
-            {
-                ModelState.AddModelError(nameof(VeterinerEkleViewModel.Eposta), "Bu e-posta adresi başka bir veteriner hekim tarafından kullanılmaktadır.");
-            }
-        }
+        if (await _veterinerServisi.IdIleGetirAsync(id) == null) return NotFound();
 
         if (!ModelState.IsValid)
         {
@@ -172,42 +136,32 @@ public class VeterinerController : Controller
         }
 
         await _veterinerServisi.GuncelleAsync(id, girdi);
-
         TempData["BasariMesaji"] = $"{girdi.AdSoyad!.Trim()} bilgileri güncellendi.";
         return RedirectToAction(nameof(Detay), new { id });
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpGet]
     public async Task<IActionResult> Sil(int? id)
     {
-        if (id == null || id <= 0)
-        {
-            return NotFound();
-        }
+        if (id == null || id <= 0) return NotFound();
 
         var hekim = await _veterinerServisi.IdIleGetirAsync(id.Value);
-        if (hekim == null)
-        {
-            return NotFound();
-        }
+        if (hekim == null) return NotFound();
 
         return View(hekim);
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost, ActionName("Sil")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SilOnay(int id)
     {
         var hekim = await _veterinerServisi.IdIleGetirAsync(id);
-        if (hekim == null)
-        {
-            return NotFound();
-        }
+        if (hekim == null) return NotFound();
 
-        var silinenAd = hekim.AdSoyad;
         await _veterinerServisi.SilAsync(id);
-
-        TempData["BasariMesaji"] = $"{silinenAd} kaydı veritabanından silindi.";
+        TempData["BasariMesaji"] = $"{hekim.AdSoyad} kaydı silindi.";
         return RedirectToAction(nameof(Index));
     }
 }
