@@ -1,0 +1,52 @@
+@model UygulamaKullanici
+@{
+    ViewData["Title"] = "Hesabým ve MCP Anahtarý";
+    var mcpAdresi = $"{Context.Request.Scheme}://{Context.Request.Host}/mcp";
+}
+
+<div class="row justify-content-center mt-3">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h4 class="mb-0">Hesap Bilgilerim ve Yapay Zekâ (MCP) Baðlantýsý</h4>
+            </div>
+            <div class="card-body">
+                <p class="mb-2"><strong>Ad Soyad:</strong> @Model.AdSoyad</p>
+                <p class="mb-2"><strong>E-posta:</strong> @Model.Email</p>
+                <p class="mb-4"><strong>Yetki Rolü:</strong> <span class="badge bg-primary">@ViewBag.Roller</span></p>
+
+                <hr />
+
+                <h6 class="fw-bold">MCP Sunucusu ve REST API Eriþim Bilgileri</h6>
+                <p class="text-muted small">
+                    MCP Inspector veya yapay zekâ istemcisi üzerinden kendi verilerinize eriþmek için aþaðýdaki kiþisel Bearer anahtarýný kullanabilirsiniz.
+                </p>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">MCP Sunucu Adresi (Streamable HTTP)</label>
+                    <input type="text" class="form-control form-control-sm" value="@mcpAdresi" readonly />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Kiþisel Bearer Eriþim Anahtarýnýz</label>
+                    <div class="input-group">
+                        <input type="text" id="mcpAnahtarKutusu" class="form-control" value="@Model.McpAnahtari" readonly />
+                        <button type="button" class="btn btn-outline-primary" onclick="anahtariKopyala()">Kopyala</button>
+                    </div>
+                </div>
+
+                <form asp-action="AnahtarYenile" method="post">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">Yeni Anahtar Üret</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>function anahtariKopyala() {
+            var kutu = document.getElementById("mcpAnahtarKutusu");
+            navigator.clipboard.writeText(kutu.value);
+            alert("Eriþim anahtarý panoya kopyalandý.");
+        }</script>
+}

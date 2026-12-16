@@ -10,6 +10,8 @@ using VetKlinikRandevuSistemi.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
+builder.Services.AddHttpContextAccessor();
+
 builder.Services.AddDbContext<VetKlinikContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("VetKlinik"))
            .ConfigureWarnings(uyari => uyari.Ignore(RelationalEventId.PendingModelChangesWarning)));
@@ -29,6 +31,26 @@ builder.Services.ConfigureApplicationCookie(ayar =>
 {
     ayar.LoginPath = "/Hesap/Giris";
     ayar.AccessDeniedPath = "/Hesap/Yetkisiz";
+    ayar.Events.OnRedirectToLogin = ctx =>
+    {
+        if (ctx.Request.Path.StartsWithSegments("/api") || ctx.Request.Path.StartsWithSegments("/mcp"))
+        {
+            ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return Task.CompletedTask;
+        }
+        ctx.Response.Redirect(ctx.RedirectUri);
+        return Task.CompletedTask;
+    };
+    ayar.Events.OnRedirectToAccessDenied = ctx =>
+    {
+        if (ctx.Request.Path.StartsWithSegments("/api") || ctx.Request.Path.StartsWithSegments("/mcp"))
+        {
+            ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return Task.CompletedTask;
+        }
+        ctx.Response.Redirect(ctx.RedirectUri);
+        return Task.CompletedTask;
+    };
 });
 
 builder.Services.AddScoped<IHizmetServisi, HizmetServisi>();
@@ -36,6 +58,10 @@ builder.Services.AddScoped<IVeterinerServisi, VeterinerServisi>();
 builder.Services.AddScoped<IEvcilHayvanServisi, EvcilHayvanServisi>();
 builder.Services.AddScoped<IAsiKaydiServisi, AsiKaydiServisi>();
 builder.Services.AddScoped<IRandevuServisi, RandevuServisi>();
+
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .WithToolsFromAssembly();
 
 var app = builder.Build();
 
@@ -58,9 +84,24 @@ using (var scope = app.Services.CreateScope())
     async Task<UygulamaKullanici> HesapOlustur(string eposta, string sifre, string adSoyad, string rol)
     {
         var mevcut = await kullaniciYoneticisi.FindByEmailAsync(eposta);
-        if (mevcut != null) return mevcut;
+        if (mevcut != null)
+        {
+            if (string.IsNullOrWhiteSpace(mevcut.McpAnahtari))
+            {
+                mevcut.McpAnahtari = Guid.NewGuid().ToString("N");
+                await kullaniciYoneticisi.UpdateAsync(mevcut);
+            }
+            return mevcut;
+        }
 
-        var yeni = new UygulamaKullanici { UserName = eposta, Email = eposta, AdSoyad = adSoyad };
+        var yeni = new UygulamaKullanici
+        {
+            UserName = eposta,
+            Email = eposta,
+            AdSoyad = adSoyad,
+            McpAnahtari = Guid.NewGuid().ToString("N")
+        };
+
         if ((await kullaniciYoneticisi.CreateAsync(yeni, sifre)).Succeeded)
             await kullaniciYoneticisi.AddToRoleAsync(yeni, rol);
         return yeni;
@@ -144,9 +185,37 @@ app.UseRequestLocalization(new RequestLocalizationOptions
 app.UseRouting();
 
 app.UseAuthentication();
+
+app.Use(async (context, next) =>
+{
+    if (context.User.Identity?.IsAuthenticated != true &&
+        context.Request.Headers.TryGetValue("Authorization", out var baslik))
+    {
+        var metin = baslik.ToString();
+        if (metin.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+        {
+            var anahtar = metin["Bearer ".Length..].Trim();
+            if (!string.IsNullOrEmpty(anahtar))
+            {
+                var userManager = context.RequestServices.GetRequiredService<UserManager<UygulamaKullanici>>();
+                var kullanici = await userManager.Users.FirstOrDefaultAsync(u => u.McpAnahtari == anahtar);
+                if (kullanici != null)
+                {
+                    var claimsFactory = context.RequestServices.GetRequiredService<IUserClaimsPrincipalFactory<UygulamaKullanici>>();
+                    context.User = await claimsFactory.CreateAsync(kullanici);
+                }
+            }
+        }
+    }
+
+    await next();
+});
+
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+app.MapMcp("/mcp").RequireAuthorization();
 
 app.MapControllerRoute(
     name: "default",

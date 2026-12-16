@@ -61,7 +61,7 @@
 
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <span class="kullanici-etiket">
+                            <a asp-controller="Hesap" asp-action="Profil" class="kullanici-etiket text-decoration-none text-reset" title="Hesabım ve MCP Anahtarı">
                                 @User.Identity.Name
                                 @if (User.IsInRole("Admin"))
                                 {
@@ -75,7 +75,7 @@
                                 {
                                     <span class="badge bg-primary ms-1">Üye</span>
                                 }
-                            </span>
+                            </a>
                             <form asp-controller="Hesap" asp-action="Cikis" method="post" class="m-0">
                                 <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">Çıkış</button>
                             </form>

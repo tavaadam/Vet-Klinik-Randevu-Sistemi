@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using VetKlinikRandevuSistemi.Models;
@@ -65,7 +66,8 @@ public class HesapController : Controller
         {
             UserName = girdi.Eposta.Trim(),
             Email = girdi.Eposta.Trim(),
-            AdSoyad = girdi.AdSoyad.Trim()
+            AdSoyad = girdi.AdSoyad.Trim(),
+            McpAnahtari = Guid.NewGuid().ToString("N")
         };
 
         var sonuc = await _userManager.CreateAsync(kullanici, girdi.Sifre);
@@ -81,6 +83,39 @@ public class HesapController : Controller
 
         TempData["BasariMesaji"] = "Üyeliğiniz oluşturuldu, hoş geldiniz.";
         return RedirectToAction("Index", "Home");
+    }
+
+    [Authorize]
+    [HttpGet]
+    public async Task<IActionResult> Profil()
+    {
+        var kullanici = await _userManager.GetUserAsync(User);
+        if (kullanici == null) return RedirectToAction(nameof(Giris));
+
+        if (string.IsNullOrWhiteSpace(kullanici.McpAnahtari))
+        {
+            kullanici.McpAnahtari = Guid.NewGuid().ToString("N");
+            await _userManager.UpdateAsync(kullanici);
+        }
+
+        var roller = await _userManager.GetRolesAsync(kullanici);
+        ViewBag.Roller = string.Join(", ", roller);
+        return View(kullanici);
+    }
+
+    [Authorize]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AnahtarYenile()
+    {
+        var kullanici = await _userManager.GetUserAsync(User);
+        if (kullanici == null) return RedirectToAction(nameof(Giris));
+
+        kullanici.McpAnahtari = Guid.NewGuid().ToString("N");
+        await _userManager.UpdateAsync(kullanici);
+
+        TempData["BasariMesaji"] = "Kişisel MCP / API erişim anahtarınız yenilendi.";
+        return RedirectToAction(nameof(Profil));
     }
 
     [HttpPost]

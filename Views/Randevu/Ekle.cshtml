@@ -66,6 +66,20 @@
     </div>
 
     <div class="col-lg-5">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">Uygun Hekim ve Boþ Saatler</h6>
+                <button type="button" class="btn btn-sm btn-outline-primary" onclick="uygunSaatleriGetir()">
+                    Saatleri Sorgula
+                </button>
+            </div>
+            <div class="card-body" id="uygunSaatAlani">
+                <small class="text-muted">
+                    Soldan hizmet ve tarih seçip <strong>Saatleri Sorgula</strong> butonuna týklayarak boþ saatleri görebilirsiniz.
+                </small>
+            </div>
+        </div>
+
         <div class="card shadow-sm">
             <div class="card-header">
                 <h6 class="mb-0">Hekim Çalýþma Saatleri ve Verdikleri Hizmetler</h6>
@@ -93,4 +107,45 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>async function uygunSaatleriGetir() {
+            var hizmetId = document.getElementById("HizmetId").value;
+            var tarih = document.getElementById("Tarih").value;
+            var kutu = document.getElementById("uygunSaatAlani");
+
+            if (!hizmetId || !tarih) {
+                kutu.innerHTML = '<div class="text-danger small">Lütfen önce soldan Hizmet ve Randevu Tarihi seçiniz.</div>';
+                return;
+            }
+
+            kutu.innerHTML = '<small class="text-muted">Kontrol ediliyor...</small>';
+            var yanit = await fetch('/api/klinik/uygun-saatler?hizmetId=' + encodeURIComponent(hizmetId) + '&tarih=' + encodeURIComponent(tarih));
+            var veri = await yanit.json();
+
+            if (!yanit.ok) {
+                kutu.innerHTML = '<div class="text-danger small">' + (veri.mesaj || 'Sorgulama yapýlamadý.') + '</div>';
+                return;
+            }
+
+            if (veri.length === 0) {
+                kutu.innerHTML = '<div class="text-warning small">Seçilen tarihte bu hizmet için boþ saat bulunamadý.</div>';
+                return;
+            }
+
+            var html = '';
+            veri.forEach(function (h) {
+                html += '<div class="mb-2 pb-2 border-bottom">';
+                html += '<div class="fw-semibold small mb-1">' + h.veterinerAdSoyad + '</div>';
+                h.bosSaatler.forEach(function (saat) {
+                    html += '<button type="button" class="btn btn-sm btn-outline-success me-1 mb-1 py-0 px-2" ' +
+                        'onclick="saatSec(' + h.veterinerId + ', \'' + saat + '\')">' + saat + '</button>';
+                });
+                html += '</div>';
+            });
+            kutu.innerHTML = html;
+        }
+
+        function saatSec(veterinerId, saat) {
+            document.getElementById("VeterinerId").value = veterinerId;
+            document.getElementById("Saat").value = saat;
+        }</script>
 }

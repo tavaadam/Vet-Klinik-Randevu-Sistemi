@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using VetKlinikRandevuSistemi.Data;
 using VetKlinikRandevuSistemi.Models;
+using VetKlinikRandevuSistemi.Models.Dtos;
 
 namespace VetKlinikRandevuSistemi.Services;
 
@@ -96,6 +97,35 @@ public class RandevuServisi : IRandevuServisi
         }
 
         return sonuc;
+    }
+
+    public async Task<List<HizmetRaporDto>> HizmetRaporuGetirAsync()
+    {
+        var hizmetler = await _db.Hizmetler
+            .Include(h => h.Kategori)
+            .Include(h => h.Randevular)
+            .ToListAsync();
+
+        return hizmetler
+            .Select(h =>
+            {
+                var onaylilar = h.Randevular
+                    .Where(r => r.Durum == RandevuDurumu.Onaylandi || r.Durum == RandevuDurumu.Tamamlandi)
+                    .ToList();
+
+                return new HizmetRaporDto
+                {
+                    HizmetId = h.Id,
+                    HizmetAdi = h.Ad,
+                    KategoriAdi = h.Kategori?.Ad ?? "-",
+                    ToplamRandevuSayisi = h.Randevular.Count,
+                    OnaylananRandevuSayisi = onaylilar.Count,
+                    ToplamCiro = onaylilar.Sum(r => r.Ucret)
+                };
+            })
+            .OrderByDescending(r => r.ToplamCiro)
+            .ThenByDescending(r => r.ToplamRandevuSayisi)
+            .ToList();
     }
 
     public async Task<(bool Basarili, string Mesaj, Randevu? Kayit)> OlusturAsync(
